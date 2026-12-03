@@ -138,7 +138,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .bars .k{font-family:"STIX Two Text",serif;font-size:var(--fs-math);white-space:nowrap}
 .bars .v{font-variant-numeric:tabular-nums;text-align:right;font-size:var(--fs-small);white-space:nowrap}
 .bars .chg{font-weight:700;font-size:var(--fs-small);white-space:nowrap;min-width:4.5em}
-.dbl{font-size:var(--fs-body)}.dbl td{padding:.26em .6em}.dbl .m-cell{font-size:var(--fs-math)}
+.dbl .small{display:none}.dbl{font-size:var(--fs-body)}.dbl td{padding:.26em .6em}.dbl .m-cell{font-size:var(--fs-math)}
 .chip{display:inline-block;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:var(--fs-small);min-width:3.2em;text-align:center}
 .track{height:max(14px,calc(var(--u)*1.5));background:var(--soft);border-radius:8px;overflow:hidden}
 .track>div{height:100%;border-radius:8px;transition:width .5s ease}
@@ -154,11 +154,15 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .guess .log{font-size:var(--fs-small);min-height:3em}
 
 /* lanes */
-.lanes{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.4) calc(var(--u)*2);flex:1;min-height:0}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2) calc(var(--u)*1.4);min-height:0}
 .lane{display:flex;flex-direction:column;gap:6px;min-height:110px;background:var(--card);border-radius:14px;padding:10px 14px;border:1px solid var(--line)}
 .lane header{display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-small);font-weight:700}
 .lane header output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
-.lane .fig{min-height:80px}
+.lane .fig{min-height:44px}
+@media (max-width:1400px){#race-theory{display:none}}
+#sort-race{padding-bottom:calc(var(--py) + 28px)}
+#sort-race .lane{min-height:0;padding:8px 12px}
+#sort-race table th,#sort-race table td{padding:.28em .45em}
 
 /* title */
 .title-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:calc(var(--u)*4);flex:1;align-items:stretch}
@@ -221,7 +225,7 @@ kbd{font:700 .9em "Atkinson Hyperlegible",sans-serif;border:1.5px solid var(--ne
 </section>
 
 <!-- 2 HOOK -->
-<section class="slide" id="hook" data-t="35" data-part="1" aria-label="Why it matters">
+<section class="slide" id="hook" data-t="40" data-part="1" aria-label="Why it matters">
   <h2 id="hook-title">Same computer, same numbers: 0.02 seconds or 17 minutes</h2>
   <div class="body">
     <div class="controls"><span class="small">Sort this many numbers, on a computer doing 1 billion steps per second:</span><div class="seg" id="hook-n" role="group" aria-label="How many numbers"></div></div>
@@ -240,52 +244,38 @@ kbd{font:700 .9em "Atkinson Hyperlegible",sans-serif;border:1.5px solid var(--ne
   </aside>
 </section>
 
-<!-- 3 STEPS -->
-<section class="slide" id="steps" data-t="30" data-part="1" aria-label="What we count">
-  <h2>We count steps, not seconds</h2>
-  <div class="body two">
+<!-- 3 STEPS AND DOUBLING -->
+<section class="slide" id="growth" data-t="55" data-part="1" aria-label="Counting steps and the doubling test">
+  <h2>We count steps, then double the input</h2>
+  <div class="body two-r">
     <div class="col">
-      <p class="small">Find <b>Ana</b> in a messy list. The list isn't in order, so in the worst case we look at every name.</p>
-      <div class="names" id="names" aria-live="polite"></div>
-      <div class="controls"><button class="btn primary" id="search-go" type="button">Search for Ana</button><button class="btn" id="search-double" type="button">Double the list</button></div>
-    </div>
-    <div class="col" style="justify-content:center">
-      <div class="panel"><span class="small">Steps so far</span><div class="counter" id="search-count">0</div></div>
       <div class="panel">
-        <p style="margin-bottom:.4em"><b class="m"><i>n</i></b> = how much input: <span id="n-words">12 names</span></p>
-        <p style="margin-bottom:.4em"><b>step</b> = one small action: look at one name</p>
-        <p><b class="m"><i>f</i>(<i>n</i>)</b> = steps needed for <i class="m">n</i> items. Here <span class="m"><i>f</i>(<i>n</i>) = <i>n</i></span></p>
+        <p style="margin-bottom:.45em"><b class="m"><i>n</i></b> = how much input: 12 names, 1 million photos</p>
+        <p style="margin-bottom:.45em"><b>step</b> = one small action, like looking at one name</p>
+        <p><b class="m"><i>f</i>(<i>n</i>)</b> = how many steps for <i class="m">n</i> items</p>
       </div>
+      <div class="panel good"><h3 class="t-good">Example: find Ana in a messy list</h3>
+        <p class="small">The list isn't in order, so in the worst case we look at every name: 12 names, 12 steps.</p>
+        <p class="m" style="font-size:var(--fs-math);margin-top:.3em"><i>f</i>(<i>n</i>) = <i>n</i></p></div>
     </div>
-  </div>
-  <p class="take"><b>Remember</b><span>f(n) counts the steps for an input of size n.</span></p>
-  <aside class="notes">
-    <p>First, what do we count? Not seconds: steps. n is how much input we have, and a step is one small action, like looking at one name.</p>
-    <p class="act">[Click "Search for Ana"]</p>
-    <p>To find Ana in a messy list of 12 names, in the worst case we check all 12.</p>
-    <p class="act">[Click "Double the list", then search again]</p>
-    <p>With 24 names, 24 steps. So the number of steps is a function of n: f(n) = n.</p>
-  </aside>
-</section>
-
-<!-- 4 DOUBLING -->
-<section class="slide" id="doubling" data-t="35" data-part="1" aria-label="The doubling test">
-  <h2>Double the input. What happens to the work?</h2>
-  <div class="body">
-    <div class="controls"><span class="small">Input size</span><span class="m" style="font-size:var(--fs-title)"><i>n</i> = <span id="dbl-n">10</span></span>
-      <button class="btn primary" id="dbl-go" type="button">Double n</button><button class="btn" id="dbl-reset" type="button">Start again</button></div>
-    <div class="panel" style="overflow-x:auto"><table class="dbl" id="dbl-table" aria-live="polite"></table></div>
+    <div class="col">
+      <div class="controls"><span class="small">Input size</span><span class="m" style="font-size:var(--fs-title)"><i>n</i> = <span id="dbl-n">10</span></span>
+        <button class="btn primary" id="dbl-go" type="button">Double n</button><button class="btn" id="dbl-reset" type="button">Start again</button></div>
+      <div class="panel" style="overflow-x:auto"><table class="dbl" id="dbl-table" aria-live="polite"></table></div>
+    </div>
   </div>
   <p class="take"><b>Remember</b><span>Double n: n doubles, n² gets 4× bigger, log n adds just 1.</span></p>
   <aside class="notes">
+    <p>First, what do we count? Not seconds: steps. n is how much input we have, a step is one small action, and f(n) is how many steps we need for n items.</p>
+    <p>To find Ana in a messy list of n names, in the worst case we look at every name, so f(n) = n.</p>
     <p>Now, growth. The simplest test: double the input and see what happens to the work.</p>
-    <p class="act">[Click "Double n" three or four times]</p>
-    <p>n doubles. n² multiplies by 4. log n only goes up by 1. And 2ⁿ explodes. That's what we mean by "how fast it grows".</p>
+    <p class="act">[Click "Double n" three times]</p>
+    <p>n doubles. n² multiplies by 4. log n only goes up by 1. And 2ⁿ explodes. That's what we mean by how fast something grows.</p>
   </aside>
 </section>
 
 <!-- 5 LADDER -->
-<section class="slide" id="ladder" data-t="40" data-part="1" aria-label="The usual growth rates">
+<section class="slide" id="ladder" data-t="45" data-part="1" aria-label="The usual growth rates">
   <h2>Six growth rates, from fast to hopeless</h2>
   <div class="body two">
     <div class="col" style="gap:6px"><p class="small" style="text-align:right">Steps for <i class="m">n</i> = 1,000</p><div class="ladder" id="ladder-list"></div></div>
@@ -309,36 +299,17 @@ kbd{font:700 .9em "Atkinson Hyperlegible",sans-serif;border:1.5px solid var(--ne
   </aside>
 </section>
 
-<!-- 6 RACE -->
-<section class="slide" id="race" data-t="30" data-part="1" aria-label="Only the long run matters">
-  <h2>Who's bigger depends on how far you look</h2>
-  <div class="body two">
-    <div class="panel fig"><svg id="fig-race" role="img" aria-label="100n and n squared crossing at n equals 100"></svg></div>
-    <div class="col" style="justify-content:center">
-      <label class="range"><span>Look up to <i class="m">n</i> =</span><input id="zoom" type="range" min="0" max="100" step="1" value="24"><output id="zoom-out"></output></label>
-      <p id="race-read" aria-live="polite"></p>
-      <p class="lede"><span class="t-good">100<i class="m">n</i></span> wins at the start. From <i class="m">n</i> = 100 on, <span class="t-bad"><i class="m">n</i>²</span> is ahead forever.</p>
-    </div>
-  </div>
-  <p class="take"><b>Remember</b><span>Big O only cares about the long run: very large n.</span></p>
-  <aside class="notes">
-    <p>Which is bigger, 100n or n²?</p>
-    <p class="act">[Slider on the left] For small n, 100n.</p>
-    <p class="act">[Drag the slider to the right] But from n = 100 on, n² wins forever.</p>
-    <p>So comparing at one size is misleading. Big O only cares about the long run: what happens when n gets huge.</p>
-  </aside>
-</section>
-
-<!-- 7 TWO RULES -->
-<section class="slide" id="rules" data-t="35" data-part="1" aria-label="Two simplification rules">
+<!-- 5 LONG RUN AND TWO RULES -->
+<section class="slide" id="long-run" data-t="55" data-part="1" aria-label="Only the long run matters">
   <h2>In the long run, only the biggest term matters</h2>
   <div class="body two">
     <div class="col">
-      <p class="small">Share of 3<i class="m">n</i>² + 5<i class="m">n</i> + 2 that comes from the <span class="t-bad">3<i class="m">n</i>²</span> part</p>
-      <div class="panel"><div class="bars" id="share-bars"></div></div>
+      <div class="panel fig"><svg id="fig-race" role="img" aria-label="100n and n squared crossing at n equals 100"></svg></div>
+      <label class="range"><span>Look up to <i class="m">n</i> =</span><input id="zoom" type="range" min="0" max="100" step="1" value="24"><output id="zoom-out"></output></label>
+      <p id="race-read" class="small" aria-live="polite"></p>
     </div>
-    <div class="col" style="justify-content:center">
-      <div class="panel"><h3>Rule 1: keep only the biggest term</h3><p class="small">The smaller terms become tiny next to it.</p></div>
+    <div class="col">
+      <div class="panel"><h3>Rule 1: keep only the biggest term</h3><p class="small">At <i class="m">n</i> = 1,000, the 3<i class="m">n</i>² part is already 99.8% of 3<i class="m">n</i>² + 5<i class="m">n</i> + 2.</p></div>
       <div class="panel"><h3>Rule 2: drop the number in front</h3><p class="small">The 3 depends on the computer, not on the algorithm.</p></div>
       <div class="eqs">
         <div class="eq">3<i>n</i>² + 5<i>n</i> + 2 &nbsp;→&nbsp; 3<i>n</i>² &nbsp;→&nbsp; <i>n</i>²</div>
@@ -346,17 +317,18 @@ kbd{font:700 .9em "Atkinson Hyperlegible",sans-serif;border:1.5px solid var(--ne
       </div>
     </div>
   </div>
-  <p class="take"><b>Remember</b><span>Big O: keep the biggest term, drop the number in front.</span></p>
+  <p class="take"><b>Remember</b><span>Big O looks at large n: keep the biggest term, drop the number in front.</span></p>
   <aside class="notes">
-    <p>And in the long run, two things stop mattering.</p>
-    <p>First, smaller terms: in 3n² + 5n + 2, at n = 1,000 the 3n² part is already 99.8% of the total.</p>
-    <p>Second, the number in front: the 3 depends on the computer, not on the algorithm.</p>
-    <p>So 3n² + 5n + 2 becomes simply O(n²). Keep the biggest term, drop the number in front.</p>
+    <p>Which is bigger, 100n or n²?</p>
+    <p class="act">[Slider on the left] For small n, 100n.</p>
+    <p class="act">[Drag the slider to the right] But from n = 100 on, n² wins forever.</p>
+    <p>So Big O only looks at the long run, when n is huge. And in the long run two things stop mattering.</p>
+    <p>Smaller terms: at n = 1,000, the 3n² part is already 99.8% of 3n² + 5n + 2. And the number in front, because the 3 depends on the computer, not on the algorithm. So 3n² + 5n + 2 is simply O(n²).</p>
   </aside>
 </section>
 
 <!-- 8 DEFINITION -->
-<section class="slide" id="definition" data-t="55" data-part="2" aria-label="The official definition">
+<section class="slide" id="definition" data-t="60" data-part="2" aria-label="The official definition">
   <h2>The official definition: a ceiling for <i>f</i></h2>
   <div class="body two">
     <div class="col">
@@ -387,71 +359,39 @@ kbd{font:700 .9em "Atkinson Hyperlegible",sans-serif;border:1.5px solid var(--ne
   </aside>
 </section>
 
-<!-- 9 PROVE -->
-<section class="slide" id="prove" data-t="45" data-part="2" aria-label="Proving and disproving">
-  <h2>Proving it: find the witnesses <i>C</i> and <i>n</i><sub>0</sub></h2>
+<!-- 7 PROVE: WITNESSES OR LIMIT -->
+<section class="slide" id="prove" data-t="65" data-part="2" aria-label="Two ways to prove it">
+  <h2>Two ways to prove it: find witnesses, or take a limit</h2>
   <div class="body halves">
     <div class="col">
-      <div class="panel good"><h3 class="t-good">Prove: 3<i class="m">n</i>² + 5<i class="m">n</i> + 2 = <i class="m">O</i>(<i class="m">n</i>²)</h3><p class="small">For <i class="m">n</i> ≥ 1, every term can become an <i class="m">n</i>² term, because <i class="m">n</i> ≤ <i class="m">n</i>² and 1 ≤ <i class="m">n</i>².</p></div>
+      <div class="panel good"><h3 class="t-good">1. Find <i class="m">C</i> and <i class="m">n</i><sub>0</sub></h3><p class="small">For <i class="m">n</i> ≥ 1, <i class="m">n</i> ≤ <i class="m">n</i>² and 1 ≤ <i class="m">n</i>², so every term can become an <i class="m">n</i>² term.</p></div>
       <div class="eqs">
         <div class="eq">3<i>n</i>² + 5<i>n</i> + 2</div>
-        <div class="eq">≤ 3<i>n</i>² + 5<i>n</i>² + 2<i>n</i>²</div>
-        <div class="eq">= 10<i>n</i>² <span class="note">3 + 5 + 2 = 10</span></div>
+        <div class="eq">≤ 3<i>n</i>² + 5<i>n</i>² + 2<i>n</i>² = 10<i>n</i>²</div>
         <div class="eq key"><i>C</i> = 10, &nbsp;<i>n</i><sub>0</sub> = 1 &nbsp;✓</div>
       </div>
+      <p class="small">Not Big O? Show no <i class="m">C</i> works: <i class="m">n</i>² ≤ <i class="m">C</i>·<i class="m">n</i> would mean <i class="m">n</i> ≤ <i class="m">C</i>, but <i class="m">n</i> grows past any fixed <i class="m">C</i>.</p>
     </div>
     <div class="col">
-      <div class="panel bad"><h3 class="t-bad">Disprove: <i class="m">n</i>² is not <i class="m">O</i>(<i class="m">n</i>)</h3><p class="small">Show that no ceiling can ever work.</p></div>
+      <div class="panel good"><h3 class="t-good">2. Divide <i class="m">f</i> by <i class="m">g</i> and watch (calculus)</h3><p class="small">(3<i class="m">n</i>² + 5<i class="m">n</i> + 2) / <i class="m">n</i>² for <i class="m">n</i> = 1, 10, 100, 1,000:</p></div>
       <div class="eqs">
-        <div class="eq"><i>n</i>² ≤ <i>C</i>·<i>n</i></div>
-        <div class="eq">would mean &nbsp;<i>n</i> ≤ <i>C</i> <span class="note">divide by n</span></div>
-        <div class="eq key">but <i>n</i> grows past any fixed <i>C</i> &nbsp;✗</div>
+        <div class="eq">10 → 3.52 → 3.05 → 3.005 → settles at 3</div>
+        <div class="eq key">eventually below 4, so <i>C</i> = 4 works &nbsp;✓</div>
+        <div class="eq"><span class="t-bad"><i>n</i>² / <i>n</i> = <i>n</i> → ∞, so <i>n</i>² is not <i>O</i>(<i>n</i>) &nbsp;✗</span></div>
       </div>
-      <p class="small">Logic link: negating “∃<i class="m">C</i> ∀<i class="m">n</i>” gives “∀<i class="m">C</i> ∃<i class="m">n</i>”. For every ceiling, some <i class="m">n</i> breaks it.</p>
+      <p class="small">Ratio settles at a number → <i class="m">O</i>(<i class="m">g</i>). Grows forever → not <i class="m">O</i>(<i class="m">g</i>).</p>
     </div>
   </div>
-  <p class="take"><b>Remember</b><span>Prove: find C and n₀. Disprove: n eventually beats any C.</span></p>
+  <p class="take"><b>Remember</b><span>Prove it: find C and n₀, or show that f / g settles at a number.</span></p>
   <aside class="notes">
-    <p>To prove a Big O claim, we just find witnesses.</p>
-    <p>Take 3n² + 5n + 2. For n at least 1, n is at most n², and 1 is at most n². So every term can become an n² term: 3n² + 5n² + 2n² = 10n². C = 10, n₀ = 1, done.</p>
-    <p>To prove something is NOT Big O, we show no ceiling can work. n² ≤ C·n would mean n ≤ C, but n keeps growing past any number C. So n² is not O(n).</p>
-  </aside>
-</section>
-
-<!-- 10 LIMIT -->
-<section class="slide" id="limits" data-t="45" data-part="2" aria-label="The limit shortcut">
-  <h2>The calculus shortcut: divide <i>f</i> by <i>g</i> and watch</h2>
-  <div class="body two-r">
-    <div class="col">
-      <div class="eqs">
-        <div class="eq sm">(3<i>n</i>² + 5<i>n</i> + 2) / <i>n</i>² for <i>n</i> = 1, 10, 100, 1,000:</div>
-        <div class="eq key">10 → 3.52 → 3.05 → 3.005 → settles at 3</div>
-      </div>
-      <div class="eqs">
-        <div class="eq sm">ends at 0 → <i>f</i> grows slower → <i>f</i> = <i>O</i>(<i>g</i>)</div>
-        <div class="eq sm">ends at a number → same growth → <i>f</i> = <i>O</i>(<i>g</i>)</div>
-        <div class="eq sm">grows forever → <i>f</i> grows faster → not <i>O</i>(<i>g</i>)</div>
-      </div>
-      <div class="panel good"><h3 class="t-good">Why a number proves it</h3><p class="small">If the ratio settles at 3, eventually it's below 4. So <i class="m">f</i> &lt; 4·<i class="m">g</i>, and <i class="m">C</i> = 4 is a witness.</p></div>
-    </div>
-    <div class="col">
-      <div class="seg" id="lim-pick" role="group" aria-label="Pair of functions"></div>
-      <div class="panel fig"><svg id="fig-lim" role="img" aria-label="The ratio f over g as n grows"></svg></div>
-      <p id="lim-text" class="small" aria-live="polite"></p>
-    </div>
-  </div>
-  <p class="take"><b>Remember</b><span>If f / g settles at a number, f = O(g).</span></p>
-  <aside class="notes">
-    <p>The project asks for calculus, and here it is: divide f by g and watch where the ratio ends up as n grows.</p>
-    <p class="act">[Point at the table]</p>
-    <p>For our example the ratio goes 10, 3.5, 3.05, 3.005: it settles at 3. If it settles at a number, f is O(g), because eventually the ratio is below that number plus one. So C = 4 works.</p>
-    <p class="act">[Click the other two buttons]</p>
-    <p>If it goes to 0, f grows slower, like log n against n. If it grows forever, like n² over n, f is not O(g). That's the relation between two functions going to infinity: their ratio tells us who wins.</p>
+    <p>There are two ways to prove a Big O claim.</p>
+    <p>The first uses the definition: find witnesses. For n at least 1, n is at most n² and 1 is at most n², so 3n² + 5n + 2 is at most 3n² + 5n² + 2n², which is 10n². C = 10, n₀ = 1, done. To prove something is NOT Big O, show no C can work: n² ≤ C·n would mean n ≤ C, but n keeps growing.</p>
+    <p>The second uses calculus: divide f by g and watch. The ratio goes 10, 3.5, 3.05, 3.005: it settles at 3, so eventually it's below 4, and C = 4 works. If the ratio grows forever, like n² over n, which is just n, then f is not O(g).</p>
   </aside>
 </section>
 
 <!-- 11 COMPUTERS -->
-<section class="slide" id="computers" data-t="40" data-part="3" aria-label="Why computers love Big O">
+<section class="slide" id="computers" data-t="45" data-part="3" aria-label="Why computers love Big O">
   <h2>A faster computer changes the constant. A better algorithm changes the growth.</h2>
   <div class="body two">
     <div class="col">
@@ -480,7 +420,7 @@ kbd{font:700 .9em "Atkinson Hyperlegible",sans-serif;border:1.5px solid var(--ne
 </section>
 
 <!-- 12 SORTING -->
-<section class="slide" id="sorting" data-t="50" data-part="3" aria-label="Analysing sorting algorithms">
+<section class="slide" id="sorting" data-t="55" data-part="3" aria-label="Analysing sorting algorithms">
   <h2>Two ways to sort: handshakes or cutting in half</h2>
   <div class="body halves">
     <div class="col">
@@ -508,64 +448,48 @@ kbd{font:700 .9em "Atkinson Hyperlegible",sans-serif;border:1.5px solid var(--ne
   </aside>
 </section>
 
-<!-- 13 RACE DEMO -->
-<section class="slide" id="sort-race" data-t="35" data-part="3" aria-label="Sorting race">
-  <h2>Same input, one comparison per tick: watch the counters</h2>
+<!-- 10 RACE AND RESULTS -->
+<section class="slide" id="sort-race" data-t="60" data-part="3" aria-label="Sorting race and results">
+  <h2>Watch it: <i>n</i> log <i>n</i> finishes long before <i>n</i>²</h2>
   <div class="controls">
     <div class="seg" id="race-n" role="group" aria-label="Number of items"></div>
     <div class="seg" id="race-input" role="group" aria-label="Input order"></div>
     <button class="btn primary" id="race-go" type="button">Start race</button>
     <span class="small" id="race-theory"></span>
   </div>
-  <div class="lanes" id="lanes"></div>
-  <p class="take"><b>Remember</b><span>Same data, same computer: n log n finishes long before n².</span></p>
+  <div class="body two" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)">
+    <div class="lanes" id="lanes"></div>
+    <div class="col">
+      <div class="panel" style="padding:8px 12px">
+        <table>
+          <thead><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th></tr></thead>
+          <tbody>
+            <tr class="t-bad"><td>Bubble sort</td><td class="m-cell"><i>n</i></td><td class="m-cell"><i>n</i>²</td><td class="m-cell"><i>n</i>²</td></tr>
+            <tr class="t-bad"><td>Insertion sort</td><td class="m-cell"><i>n</i></td><td class="m-cell"><i>n</i>²</td><td class="m-cell"><i>n</i>²</td></tr>
+            <tr class="t-bad"><td>Selection sort</td><td class="m-cell"><i>n</i>²</td><td class="m-cell"><i>n</i>²</td><td class="m-cell"><i>n</i>²</td></tr>
+            <tr><td>Quicksort</td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell t-bad"><i>n</i>²</td></tr>
+            <tr class="t-good"><td>Merge sort</td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td></tr>
+            <tr class="t-good"><td>Heapsort</td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel good" style="padding:10px 14px"><h3 class="t-good" style="margin-bottom:.2em">The floor: “20 questions”</h3><p class="small">Each comparison is a yes/no question and <i class="m">n</i> items have <i class="m">n</i>! orders, so you need about log<sub>2</sub>(<i class="m">n</i>!) ≈ <i class="m">n</i> log<sub>2</sub> <i class="m">n</i> comparisons.</p></div>
+    </div>
+  </div>
+  <p class="take"><b>Remember</b><span>Simple sorts are n². Merge sort is n log n, the best any comparison sort can do.</span></p>
   <aside class="notes">
-    <p>Let's watch it. Same input, one comparison per tick for each algorithm.</p>
+    <p>Let's watch four sorting algorithms on the same input, one comparison per tick each.</p>
     <p class="act">[Random, 128, Start race]</p>
     <p>Merge sort and quicksort finish almost immediately; bubble sort takes forever. Look at the counters.</p>
     <p class="act">[Click "Sorted", then Start race]</p>
-    <p>On a list that's already sorted, insertion sort and bubble sort finish instantly: that's their best case. But this quicksort hits its worst case. That's why we always say whether we mean the best, average or worst case.</p>
-  </aside>
-</section>
-
-<!-- 14 RESULTS -->
-<section class="slide" id="results" data-t="35" data-part="3" aria-label="Results and the n log n floor">
-  <h2>No sort that compares can beat <i>n</i> log <i>n</i></h2>
-  <div class="body two">
-    <div class="panel" style="align-self:start">
-      <table>
-        <thead><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th></tr></thead>
-        <tbody>
-          <tr class="t-bad"><td>Bubble sort</td><td class="m-cell"><i>n</i></td><td class="m-cell"><i>n</i>²</td><td class="m-cell"><i>n</i>²</td></tr>
-          <tr class="t-bad"><td>Insertion sort</td><td class="m-cell"><i>n</i></td><td class="m-cell"><i>n</i>²</td><td class="m-cell"><i>n</i>²</td></tr>
-          <tr class="t-bad"><td>Selection sort</td><td class="m-cell"><i>n</i>²</td><td class="m-cell"><i>n</i>²</td><td class="m-cell"><i>n</i>²</td></tr>
-          <tr><td>Quicksort</td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell t-bad"><i>n</i>²</td></tr>
-          <tr class="t-good"><td>Merge sort</td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td></tr>
-          <tr class="t-good"><td>Heapsort</td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="col" style="justify-content:center">
-      <div class="panel good">
-        <h3 class="t-good">Why: the “20 questions” game</h3>
-        <p class="small">Each comparison is a yes/no question. <i class="m">n</i> items can be in <i class="m">n</i>! different orders, and each question at best cuts the options in half.</p>
-      </div>
-      <div class="eqs">
-        <div class="eq">questions needed ≥ log<sub>2</sub>(<i>n</i>!)</div>
-        <div class="eq key">log<sub>2</sub>(<i>n</i>!) ≈ <i>n</i> log<sub>2</sub> <i>n</i></div>
-        <div class="eq">3 items: 3! = 6 orders → 3 questions</div>
-      </div>
-    </div>
-  </div>
-  <p class="take"><b>Remember</b><span>Merge sort and heapsort are as fast as comparison sorting can be.</span></p>
-  <aside class="notes">
-    <p>In summary: the simple sorts are n². Merge sort and heapsort are n log n. Quicksort is n log n on average but n² in its worst case.</p>
-    <p>And no sort that works by comparing can do better. Think of 20 questions: each comparison is a yes/no question, and n items can be in n! orders. Each question can at best cut the options in half, so you need about log₂(n!) questions, which grows like n log n.</p>
+    <p>On a sorted list, insertion and bubble sort finish instantly: that's their best case. This quicksort uses the last item as its pivot, so a sorted list is its worst case. That's why we say best, average or worst case.</p>
+    <p class="act">[Point at the table]</p>
+    <p>Simple sorts are n²; merge sort and heapsort are n log n. And no sort that compares can do better: each comparison is a yes/no question, n items have n! possible orders, so you need about log₂(n!) questions, which grows like n log n.</p>
   </aside>
 </section>
 
 <!-- 15 CONCLUSION -->
-<section class="slide" id="conclusion" data-t="20" data-part="3" aria-label="Conclusion">
+<section class="slide" id="conclusion" data-t="25" data-part="3" aria-label="Conclusion">
   <h2>What to remember</h2>
   <div class="body">
     <div class="takeaways">
@@ -793,29 +717,6 @@ seg($('#hook-n'), [['1000', '1,000'], ['1000000', '1 million'], ['1000000000', '
   $('#hook-title').textContent = `Same computer, same numbers: ${friendly(la)} or ${friendly(lb)}`;
 });
 
-/* ---------- 3 search ---------- */
-const NAMES = ['Leo', 'Maya', 'Omar', 'Sara', 'Tom', 'Ines', 'Raj', 'Lucia', 'Ken', 'Eva', 'Nico', 'Zoe', 'Ali', 'Mia', 'Hugo', 'Lena', 'Ivan', 'Rosa', 'Yuki', 'Paul', 'Dana', 'Max', 'Noor', 'Ana'];
-let listN = 12, searchTimer = 0;
-function drawNames() {
-  $('#names').innerHTML = (listN === 12 ? NAMES.slice(0, 11).concat('Ana') : NAMES.slice(0, 23).concat('Ana')).map(n => `<span>${n}</span>`).join('');
-  $('#search-count').textContent = '0';
-  $('#n-words').textContent = `${listN} names`;
-  $('#search-double').textContent = listN === 12 ? 'Double the list' : 'Back to 12 names';
-}
-$('#search-go').addEventListener('click', () => {
-  clearInterval(searchTimer);
-  const cells = $$('#names span'); cells.forEach(c => c.className = ''); let i = 0;
-  const step = () => {
-    if (i > 0) cells[i - 1].className = cells[i - 1].textContent === 'Ana' ? 'found' : 'seen';
-    if (i >= cells.length || (i > 0 && cells[i - 1].textContent === 'Ana')) { clearInterval(searchTimer); return; }
-    cells[i].className = 'look'; i++; $('#search-count').textContent = i;
-    if (cells[i - 1].textContent === 'Ana') { cells[i - 1].className = 'found'; clearInterval(searchTimer); }
-  };
-  if (reduce) { while (i < cells.length) step(); } else { step(); searchTimer = setInterval(step, listN > 12 ? 140 : 230); }
-});
-$('#search-double').addEventListener('click', () => { clearInterval(searchTimer); listN = listN === 12 ? 24 : 12; drawNames(); });
-drawNames();
-
 /* ---------- 4 doubling ---------- */
 const dblRows = [['log₂ n', n => Math.log2(n), '+1', '--c-log', 'only one more step'], ['n', n => n, '×2', '--c-lin', 'twice the work'], ['n²', n => n * n, '×4', '--c-sq', 'four times the work'], ['2ⁿ', n => 2 ** n, 'squared', '--c-exp', 'explodes']];
 let dn = 10, prevN = null;
@@ -873,13 +774,6 @@ function raceText() {
 }
 zoom.addEventListener('input', () => { drawRace(); raceText(); }); raceText();
 
-/* ---------- 7 share ---------- */
-$('#share-bars').innerHTML = [1, 10, 100, 1000, 1e6].map(n => {
-  const share = 3 * n * n / (3 * n * n + 5 * n + 2) * 100;
-  const txt = share > 99.99 ? share.toFixed(4) : share > 99 ? share.toFixed(1) : share.toFixed(1);
-  return `<span class="k"><i>n</i> = ${n === 1e6 ? '10⁶' : group(n)}</span><div class="track"><div style="width:${share}%;background:var(--bad)"></div></div><span class="v">${txt}%</span><span></span>`;
-}).join('');
-
 /* ---------- 8 ceiling explorer ---------- */
 const cC = $('#cC'), cN = $('#cN');
 const fW = x => x * x + 30;
@@ -911,26 +805,6 @@ function witText() {
 }
 for (const el of [cC, cN]) el.addEventListener('input', () => { drawWit(); witText(); });
 witText();
-
-/* ---------- 10 limit ---------- */
-const pairs = {
-  poly: { lbl: '(3n²+5n+2) / n²', r: x => 3 + 5 / x + 2 / (x * x), L: 3, ymax: 11, text: 'Settles at 3: same growth as <i class="m">n</i>². So 3<i class="m">n</i>² + 5<i class="m">n</i> + 2 = <i class="m">O</i>(<i class="m">n</i>²).' },
-  log: { lbl: 'log n / n', r: x => Math.log(x) / x, L: 0, ymax: .45, text: 'Goes to 0: log <i class="m">n</i> grows slower than <i class="m">n</i>. (With L’Hôpital: (1/<i class="m">n</i>) / 1 → 0.)' },
-  sq: { lbl: 'n² / n', r: x => x, L: Infinity, ymax: 42, text: 'This is just <i class="m">n</i>, which grows forever. So <i class="m">n</i>² is not <i class="m">O</i>(<i class="m">n</i>).' },
-};
-let pairKey = 'poly';
-const drawLim = mount($('#fig-lim'), (W, H) => {
-  const p = pairs[pairKey];
-  const F = frame(W, H, 40, p.ymax, { xmin: 1, xticks: [1, 10, 20, 30, 40], r: Math.max(56, W * .12) });
-  let s = F.g;
-  if (isFinite(p.L)) s += `<line x1="${F.m.l}" x2="${W - F.m.r}" y1="${F.sy(p.L)}" y2="${F.sy(p.L)}" stroke="var(--good)" stroke-width="2" stroke-dasharray="7 6"/>`;
-  s += `<g clip-path="url(#${F.clip})"><path class="ln" stroke="var(--bad)" d="${pathOf(p.r, 1, 40, F.sx, F.sy)}"/></g>`;
-  const yEnd = isFinite(p.L) ? F.sy(p.L) : F.sy(Math.min(p.ymax, p.r(40)));
-  s += `<text x="${W - F.m.r + 8}" y="${yEnd + 5}" font-size="${F.fs * 1.25}" class="serif" fill="${isFinite(p.L) ? 'var(--good)' : 'var(--bad)'}" font-weight="700">→ ${isFinite(p.L) ? p.L : '∞'}</text>`;
-  s += `<text x="${F.m.l + 10}" y="${F.m.t + F.fs}" font-size="${F.fs * 1.1}" class="serif">${esc(p.lbl)}</text>`;
-  return s;
-});
-seg($('#lim-pick'), Object.entries(pairs).map(([k, p]) => [k, `<span class="m">${esc(p.lbl)}</span>`]), 'poly', k => { pairKey = k; drawLim(); $('#lim-text').innerHTML = pairs[k].text; });
 
 /* ---------- 11 faster computer ---------- */
 seg($('#speed-pick'), [['10', '10× faster'], ['100', '100× faster'], ['1000', '1,000× faster']], '100', v => {
@@ -991,7 +865,7 @@ function* quick(a, lo = 0, hi = a.length - 1) {
   [a[i], a[hi]] = [a[hi], a[i]];
   yield* quick(a, lo, i - 1); yield* quick(a, i + 1, hi);
 }
-const algos = [['Bubble sort', bubble], ['Insertion sort', insertion], ['Merge sort', mergeSort], ['Quicksort (last item as pivot)', quick]];
+const algos = [['Bubble sort', bubble], ['Insertion sort', insertion], ['Merge sort', mergeSort], ['Quicksort', quick]];
 const countCmp = (g, arr) => { let c = 0; for (const _ of g(arr.slice())) c++; return c; };
 $('#lanes').innerHTML = algos.map(([name], i) => `<div class="lane"><header><span>${name}</span><output id="lane-out-${i}">0 comparisons</output></header><div class="fig"><canvas id="lane-${i}"></canvas></div></div>`).join('');
 const probe = $('#probe');

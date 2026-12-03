@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big O: How Computers Measure Speed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a calm classroom explainer for people who have never heard of Big O; numbers and everyday examples before symbols.
+IDEA: growth has a colour. Slow-growing things are cool teal and blue, fast-growing things are warm coral and plum, the same everywhere in the deck.
+PICTURE: things you can watch: a search, a doubling machine, a guessing game, a ceiling, a handshake web, a sorting race.
+COLOUR and TYPE: soft mist background, white panels, slate ink, one teal, one coral, a soft amber for "remember". Atkinson Hyperlegible for words, STIX Two Text for maths.
+LAYOUT: one idea per slide; where-we-are path at the top, title, one big visual, and a remember line at the bottom.
+*/
+:root{
+  --bg:#f2f5f5;--card:#ffffff;--ink:#1c2830;--muted:#5b6973;--line:#d9e2e4;--soft:#e8eff0;
+  --good:#2a7c78;--good-soft:rgba(42,124,120,.12);--bad:#cc5d49;--bad-soft:rgba(204,93,73,.16);
+  --hl:#f0b545;--hl-soft:rgba(240,181,69,.26);--hl-ink:#7a5510;--neutral:#8a97a1;
+  --c-one:#8a97a1;--c-log:#2a7c78;--c-lin:#4f8f63;--c-nlog:#3a6aa6;--c-sq:#cc5d49;--c-exp:#93467a;
+  --u:min(1vw,1.7778vh);
+  --fs-hero:max(36px,calc(var(--u)*5));
+  --fs-title:max(25px,calc(var(--u)*3.1));
+  --fs-math:max(19px,calc(var(--u)*2.3));
+  --fs-body:max(16px,calc(var(--u)*1.6));
+  --fs-small:max(13px,calc(var(--u)*1.18));
+  --px:calc(var(--u)*5);--py:calc(var(--u)*2.6);
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#10171b;--card:#172127;--ink:#e4ebee;--muted:#9eafb7;--line:#27353c;--soft:#1c282e;
+  --good:#5ec2b9;--good-soft:rgba(94,194,185,.14);--bad:#ff8a73;--bad-soft:rgba(255,138,115,.16);
+  --hl:#f2c14e;--hl-soft:rgba(242,193,78,.16);--hl-ink:#f6d98c;--neutral:#7f8e98;
+  --c-one:#7f8e98;--c-log:#5ec2b9;--c-lin:#7cc08f;--c-nlog:#86a9e6;--c-sq:#ff8a73;--c-exp:#d590c0;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:var(--fs-body)/1.45 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.m,.eq,.formula{font-family:"STIX Two Text","Cambria Math",Cambria,"Times New Roman",serif}
+.m i,.eq i,.formula i,h2 i,h1 i{font-style:italic;font-family:"STIX Two Text",Cambria,serif}
+sub,sup{font-size:.62em;line-height:0}
+button,input{font:inherit;color:inherit}
+
+#deck{display:flex;height:100vh;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;position:relative;
+  display:flex;flex-direction:column;gap:calc(var(--u)*1.25);padding:var(--py) var(--px) calc(var(--py) + 46px);background:var(--bg)}
+.notes{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.path{display:flex;gap:6px;flex-wrap:wrap}
+.path span{font-size:var(--fs-small);padding:3px 12px;border-radius:999px;color:var(--muted);background:var(--soft);font-weight:700}
+.path span.on{background:var(--ink);color:var(--bg)}
+.path span.done{color:var(--good)}
+.slidenum{font-size:var(--fs-small);color:var(--muted)}
+h1{font-size:var(--fs-hero);line-height:1.04;font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:var(--fs-title);line-height:1.1;font-weight:700;margin:0;max-width:34ch;text-wrap:balance;letter-spacing:-.005em}
+p{margin:0}
+.lede{color:var(--muted);max-width:60ch}
+.small{font-size:var(--fs-small);color:var(--muted)}
+.body{flex:1 0 auto;display:grid;gap:calc(var(--u)*2.2);align-content:start}
+.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.two-r{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.halves{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.body.two,.body.two-r,.body.halves{grid-template-rows:1fr}
+.col{display:flex;flex-direction:column;gap:calc(var(--u)*1.3)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:calc(var(--u)*1.6) calc(var(--u)*1.9)}
+.panel h3{margin:0 0 .4em;font-size:var(--fs-body);font-weight:700}
+.panel.good{border-color:var(--good);border-width:1.5px} .panel.bad{border-color:var(--bad);border-width:1.5px}
+.fig{position:relative;min-height:220px;flex:1}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.take{display:flex;align-items:center;gap:14px;background:var(--hl-soft);border-radius:12px;padding:calc(var(--u)*.9) calc(var(--u)*1.6);font-size:calc(var(--fs-body)*1.05)}
+.take b{flex:none;font-size:var(--fs-small);color:var(--hl-ink);text-transform:none}
+.take span{font-weight:700}
+.t-good{color:var(--good)} .t-bad{color:var(--bad)} .t-muted{color:var(--muted)}
+.mark{background:var(--hl-soft);border-radius:4px;padding:0 .15em}
+svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink)}
+svg .serif{font-family:"STIX Two Text",Cambria,serif;font-style:italic}
+.ln{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.axis{stroke:var(--muted);stroke-width:1.4;fill:none} .gl{stroke:var(--line);stroke-width:1}
+.draw path.anim{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.7s cubic-bezier(.3,.1,.2,1) forwards}
+.draw text.anim{opacity:0;animation:fade .5s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}} @keyframes fade{to{opacity:1}}
+
+.eqs{display:flex;flex-direction:column;gap:6px}
+.eq.sm{font-size:var(--fs-body);white-space:normal}
+.eq{font-size:var(--fs-math);line-height:1.35;padding:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;white-space:nowrap;overflow-x:auto}
+.eq.key{background:var(--hl-soft);border-color:transparent}
+.eq .note{font-family:"Atkinson Hyperlegible",sans-serif;font-size:var(--fs-small);color:var(--muted);margin-left:10px}
+.formula{font-size:max(21px,calc(var(--u)*2.7));line-height:1.5;text-wrap:balance}
+.formula span{white-space:nowrap}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.btn{min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);cursor:pointer;font-size:var(--fs-small);font-weight:700}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:default}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card);align-self:flex-start}
+.seg button{min-height:42px;padding:0 max(12px,calc(var(--u)*1));border:0;background:none;cursor:pointer;font-size:var(--fs-small);font-weight:700}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--good);outline-offset:2px}
+.range{display:grid;grid-template-columns:auto minmax(110px,1fr) 3.6em;gap:12px;align-items:center;font-size:var(--fs-small)}
+.range output{font-family:"STIX Two Text",serif;font-size:var(--fs-body);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:40px;accent-color:var(--good);cursor:pointer;background:none}
+.verdict{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-small);min-height:2.9em}
+.dot{flex:none;width:.8em;height:.8em;border-radius:50%;margin-top:.35em;background:var(--good)}
+.verdict.no .dot{background:var(--bad)}
+
+table{border-collapse:collapse;width:100%;font-size:var(--fs-small)}
+th,td{padding:.45em .6em;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:700;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.m-cell{font-family:"STIX Two Text",serif;font-size:1.18em;white-space:nowrap}
+
+/* stat cards on the hook slide */
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2)}
+.stat{background:var(--card);border-radius:18px;padding:calc(var(--u)*2) calc(var(--u)*2.2);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.stat .who{font-weight:700}
+.stat .big{font-size:max(34px,calc(var(--u)*5.2));font-weight:700;line-height:1;letter-spacing:-.02em}
+.stat .how{color:var(--muted);font-size:var(--fs-small)}
+.stat.good{border-color:var(--good)} .stat.good .big{color:var(--good)}
+.stat.bad{border-color:var(--bad)} .stat.bad .big{color:var(--bad)}
+.meter{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.meter>div{height:100%;border-radius:6px;transition:width .5s ease}
+
+/* names search */
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(84px,calc(var(--u)*9)),1fr));gap:8px}
+.names span{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center;font-weight:700;font-size:var(--fs-small);transition:background .15s,border-color .15s}
+.names span.look{background:var(--hl-soft);border-color:var(--hl)}
+.names span.seen{color:var(--muted)}
+.names span.found{background:var(--good);border-color:var(--good);color:#fff}
+.counter{font-size:max(28px,calc(var(--u)*3.6));font-weight:700;font-variant-numeric:tabular-nums}
+
+/* rows of bars */
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content max-content;gap:calc(var(--u)*1.1) 14px;align-items:center}
+.bars .k{font-family:"STIX Two Text",serif;font-size:var(--fs-math);white-space:nowrap}
+.bars .v{font-variant-numeric:tabular-nums;text-align:right;font-size:var(--fs-small);white-space:nowrap}
+.bars .chg{font-weight:700;font-size:var(--fs-small);white-space:nowrap;min-width:4.5em}
+.dbl{font-size:var(--fs-body)}.dbl td{padding:.26em .6em}.dbl .m-cell{font-size:var(--fs-math)}
+.chip{display:inline-block;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:var(--fs-small);min-width:3.2em;text-align:center}
+.track{height:max(14px,calc(var(--u)*1.5));background:var(--soft);border-radius:8px;overflow:hidden}
+.track>div{height:100%;border-radius:8px;transition:width .5s ease}
+
+/* ladder */
+.ladder{display:flex;flex-direction:column;gap:6px}
+.rung{display:grid;grid-template-columns:5.2em minmax(0,1fr) max-content;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:8px 14px;border-left:6px solid var(--c)}
+.rung .k{font-family:"STIX Two Text",serif;font-size:var(--fs-math);color:var(--c);white-space:nowrap}
+.rung .ex{font-size:var(--fs-small)}
+.rung .v{font-variant-numeric:tabular-nums;font-size:var(--fs-small);color:var(--muted);text-align:right;white-space:nowrap}
+.guess .rangebar{position:relative;height:34px;background:var(--soft);border-radius:8px;overflow:hidden}
+.guess .rangebar div{position:absolute;top:0;bottom:0;background:var(--c-log);opacity:.85;border-radius:8px;transition:left .35s ease,width .35s ease}
+.guess .log{font-size:var(--fs-small);min-height:3em}
+
+/* lanes */
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.4) calc(var(--u)*2);flex:1;min-height:0}
+.lane{display:flex;flex-direction:column;gap:6px;min-height:110px;background:var(--card);border-radius:14px;padding:10px 14px;border:1px solid var(--line)}
+.lane header{display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-small);font-weight:700}
+.lane header output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.lane .fig{min-height:80px}
+
+/* title */
+.title-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:calc(var(--u)*4);flex:1;align-items:stretch}
+.title-grid .col{justify-content:center;gap:calc(var(--u)*1.8)}
+.kicker{font-size:var(--fs-small);color:var(--good);font-weight:700}
+.team{font-size:var(--fs-small);color:var(--ink)}
+.keys{font-size:var(--fs-small);color:var(--muted)}
+kbd{font:700 .9em "Atkinson Hyperlegible",sans-serif;border:1.5px solid var(--neutral);border-bottom-width:3px;border-radius:6px;padding:0 .4em;background:var(--card)}
+.takeaways{display:grid;gap:calc(var(--u)*1.6);max-width:62em}
+.takeaways .panel p{font-size:max(17px,calc(var(--u)*1.9));line-height:1.35}
+.refs{display:grid;gap:.7em;max-width:64em;padding-left:1.2em;margin:0}
+.refs a{color:var(--good)}
+
+/* chrome */
+#nav{position:fixed;right:max(10px,calc(var(--u)*1.2));bottom:10px;display:flex;align-items:center;gap:4px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px}
+#nav button{width:44px;height:40px;border:0;background:none;cursor:pointer;border-radius:9px;font-size:15px;font-weight:700;color:var(--muted)}
+#nav button:hover{color:var(--ink);background:var(--soft)}
+#count{font-size:14px;color:var(--muted);padding:0 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#progress{position:fixed;left:0;bottom:0;height:4px;background:var(--good);z-index:5;transition:width .3s ease}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:46vh;overflow:auto;z-index:6;background:var(--card);border-top:2px solid var(--ink);
+  padding:14px max(18px,calc(var(--u)*4)) 60px;font-size:max(16px,calc(var(--u)*1.25));line-height:1.55;box-shadow:0 -8px 30px rgba(0,0,0,.1)}
+#notes[hidden]{display:none}
+#notes .meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted);margin-bottom:8px}
+#notes .meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+#notes .late{color:var(--bad)}
+#notes p+p{margin-top:.6em}
+#notes .act{color:var(--good);font-weight:700}
+
+@media (max-width:820px),(orientation:portrait) and (max-width:1000px){
+  :root{--px:18px;--py:18px}
+  .two,.two-r,.halves,.title-grid,.duel{grid-template-columns:minmax(0,1fr)}
+  .lanes{grid-template-columns:minmax(0,1fr)}
+  .fig{min-height:240px}
+}
+@media (max-width:600px){.dbl .small{display:none}.rung{grid-template-columns:4.2em minmax(0,1fr)}.rung .v{grid-column:2;text-align:left}}
+@media (prefers-reduced-motion:reduce){.draw path.anim{animation:none;stroke-dashoffset:0}.draw text.anim{animation:none;opacity:1}.track>div,.meter>div,#progress,.guess .rangebar div{transition:none}}
+@media print{body{overflow:visible}#deck{display:block;height:auto;overflow:visible}#nav,#progress,#notes{display:none}.slide{height:auto;min-height:100vh;break-after:page;overflow:visible}}
+</style>
+</head>
+<body>
+<main id="deck" aria-label="Presentation slides">
+
+<!-- 1 TITLE -->
+<section class="slide" id="title" data-t="15" data-part="0" aria-label="Title">
+  <div class="title-grid">
+    <div class="col">
+      <p class="kicker">Discrete Mathematics, final project 9</p>
+      <h1>Big O: how computer scientists measure speed</h1>
+      <p class="lede">How do you compare two things that both grow forever? We build the answer from the ground up: the idea, the maths, and what it says about sorting.</p>
+      <p class="team">Arsen Ospanov, David Bumci, Fabián Mafla, Mannat Verma, Yessine Kria</p>
+      <p class="keys">Move with <kbd>←</kbd> <kbd>→</kbd> or a clicker. <kbd>F</kbd> full screen, <kbd>N</kbd> speaker notes.</p>
+    </div>
+    <div class="panel fig" style="padding:0"><svg id="fig-title" class="draw" role="img" aria-label="Growth curves for log n, n, n log n, n squared and 2 to the n fanning out"></svg></div>
+  </div>
+  <aside class="notes">
+    <p>Hi, we're presenting project 9: Big O notation.</p>
+    <p>Big O is how computer scientists measure how fast an algorithm is, in a way that works on any computer. We'll build it from the ground up: first the intuition, then the maths, then what it says about sorting.</p>
+    <p class="act">[Point at the curves] Each colour is a different speed of growth. Cool colours grow slowly, warm colours grow fast.</p>
+  </aside>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide" id="hook" data-t="35" data-part="1" aria-label="Why it matters">
+  <h2 id="hook-title">Same computer, same numbers: 0.02 seconds or 17 minutes</h2>
+  <div class="body">
+    <div class="controls"><span class="small">Sort this many numbers, on a computer doing 1 billion steps per second:</span><div class="seg" id="hook-n" role="group" aria-label="How many numbers"></div></div>
+    <div class="duel">
+      <div class="stat good"><span class="who">Merge sort</span><span class="big" id="hook-a"></span><div class="meter"><div id="hook-am" style="background:var(--good)"></div></div><span class="how" id="hook-as"></span></div>
+      <div class="stat bad"><span class="who">Bubble sort</span><span class="big" id="hook-b"></span><div class="meter"><div id="hook-bm" style="background:var(--bad)"></div></div><span class="how" id="hook-bs"></span></div>
+    </div>
+    <p class="lede">The computer didn't change. What changed is how the number of steps grows when the input grows.</p>
+  </div>
+  <p class="take"><b>Remember</b><span>Speed depends on how the steps grow, not only on the computer.</span></p>
+  <aside class="notes">
+    <p>Here's why this matters. Same computer, doing a billion steps per second, sorting a million numbers.</p>
+    <p>Bubble sort needs about n² steps: around 17 minutes. Merge sort needs about n log n steps: two hundredths of a second.</p>
+    <p class="act">[Click "1 billion"]</p>
+    <p>With a billion numbers: 30 seconds against 32 years. The computer is the same. What changes is how the number of steps grows as the input grows. That growth is what Big O measures.</p>
+  </aside>
+</section>
+
+<!-- 3 STEPS -->
+<section class="slide" id="steps" data-t="30" data-part="1" aria-label="What we count">
+  <h2>We count steps, not seconds</h2>
+  <div class="body two">
+    <div class="col">
+      <p class="small">Find <b>Ana</b> in a messy list. The list isn't in order, so in the worst case we look at every name.</p>
+      <div class="names" id="names" aria-live="polite"></div>
+      <div class="controls"><button class="btn primary" id="search-go" type="button">Search for Ana</button><button class="btn" id="search-double" type="button">Double the list</button></div>
+    </div>
+    <div class="col" style="justify-content:center">
+      <div class="panel"><span class="small">Steps so far</span><div class="counter" id="search-count">0</div></div>
+      <div class="panel">
+        <p style="margin-bottom:.4em"><b class="m"><i>n</i></b> = how much input: <span id="n-words">12 names</span></p>
+        <p style="margin-bottom:.4em"><b>step</b> = one small action: look at one name</p>
+        <p><b class="m"><i>f</i>(<i>n</i>)</b> = steps needed for <i class="m">n</i> items. Here <span class="m"><i>f</i>(<i>n</i>) = <i>n</i></span></p>
+      </div>
+    </div>
+  </div>
+  <p class="take"><b>Remember</b><span>f(n) counts the steps for an input of size n.</span></p>
+  <aside class="notes">
+    <p>First, what do we count? Not seconds: steps. n is how much input we have, and a step is one small action, like looking at one name.</p>
+    <p class="act">[Click "Search for Ana"]</p>
+    <p>To find Ana in a messy list of 12 names, in the worst case we check all 12.</p>
+    <p class="act">[Click "Double the list", then search again]</p>
+    <p>With 24 names, 24 steps. So the number of steps is a function of n: f(n) = n.</p>
+  </aside>
+</section>
+
+<!-- 4 DOUBLING -->
+<section class="slide" id="doubling" data-t="35" data-part="1" aria-label="The doubling test">
+  <h2>Double the input. What happens to the work?</h2>
+  <div class="body">
+    <div class="controls"><span class="small">Input size</span><span class="m" style="font-size:var(--fs-title)"><i>n</i> = <span id="dbl-n">10</span></span>
+      <button class="btn primary" id="dbl-go" type="button">Double n</button><button class="btn" id="dbl-reset" type="button">Start again</button></div>
+    <div class="panel" style="overflow-x:auto"><table class="dbl" id="dbl-table" aria-live="polite"></table></div>
+  </div>
+  <p class="take"><b>Remember</b><span>Double n: n doubles, n² gets 4× bigger, log n adds just 1.</span></p>
+  <aside class="notes">
+    <p>Now, growth. The simplest test: double the input and see what happens to the work.</p>
+    <p class="act">[Click "Double n" three or four times]</p>
+    <p>n doubles. n² multiplies by 4. log n only goes up by 1. And 2ⁿ explodes. That's what we mean by "how fast it grows".</p>
+  </aside>
+</section>
+
+<!-- 5 LADDER -->
+<section class="slide" id="ladder" data-t="40" data-part="1" aria-label="The usual growth rates">
+  <h2>Six growth rates, from fast to hopeless</h2>
+  <div class="body two">
+    <div class="col" style="gap:6px"><p class="small" style="text-align:right">Steps for <i class="m">n</i> = 1,000</p><div class="ladder" id="ladder-list"></div></div>
+    <div class="col">
+      <div class="panel guess">
+        <h3>Why log <i class="m">n</i> is so small: the guessing game</h3>
+        <p class="small" style="margin-bottom:8px">I think of a number from 1 to 1,000. Each guess, I say “higher” or “lower”, so half the options disappear.</p>
+        <div class="rangebar"><div id="g-bar" style="left:0;width:100%"></div></div>
+        <p class="log" id="g-log" aria-live="polite"></p>
+        <div class="controls"><button class="btn primary" id="g-go" type="button">Next guess</button><button class="btn" id="g-new" type="button">New number</button></div>
+      </div>
+      <p class="small">log<sub>2</sub> <i class="m">n</i> = how many times you can cut <i class="m">n</i> in half. 1,000 → 500 → 250 → … → 1 takes about 10 cuts.</p>
+    </div>
+  </div>
+  <p class="take"><b>Remember</b><span class="m">1 &lt; log <i>n</i> &lt; <i>n</i> &lt; <i>n</i> log <i>n</i> &lt; <i>n</i>² &lt; 2<sup><i>n</i></sup></span></p>
+  <aside class="notes">
+    <p>Almost every algorithm falls on this ladder, from best to worst.</p>
+    <p class="act">[Click "Next guess" until it finds the number]</p>
+    <p>Log n is like the guessing game: each "higher or lower" cuts the options in half, so a number from 1 to 1,000 takes only about 10 guesses.</p>
+    <p>n² is like a room where everyone shakes hands with everyone. 2ⁿ means trying every combination. For 1,000 items that's 10 steps, against a million, against a number with 302 digits.</p>
+  </aside>
+</section>
+
+<!-- 6 RACE -->
+<section class="slide" id="race" data-t="30" data-part="1" aria-label="Only the long run matters">
+  <h2>Who's bigger depends on how far you look</h2>
+  <div class="body two">
+    <div class="panel fig"><svg id="fig-race" role="img" aria-label="100n and n squared crossing at n equals 100"></svg></div>
+    <div class="col" style="justify-content:center">
+      <label class="range"><span>Look up to <i class="m">n</i> =</span><input id="zoom" type="range" min="0" max="100" step="1" value="24"><output id="zoom-out"></output></label>
+      <p id="race-read" aria-live="polite"></p>
+      <p class="lede"><span class="t-good">100<i class="m">n</i></span> wins at the start. From <i class="m">n</i> = 100 on, <span class="t-bad"><i class="m">n</i>²</span> is ahead forever.</p>
+    </div>
+  </div>
+  <p class="take"><b>Remember</b><span>Big O only cares about the long run: very large n.</span></p>
+  <aside class="notes">
+    <p>Which is bigger, 100n or n²?</p>
+    <p class="act">[Slider on the left] For small n, 100n.</p>
+    <p class="act">[Drag the slider to the right] But from n = 100 on, n² wins forever.</p>
+    <p>So comparing at one size is misleading. Big O only cares about the long run: what happens when n gets huge.</p>
+  </aside>
+</section>
+
+<!-- 7 TWO RULES -->
+<section class="slide" id="rules" data-t="35" data-part="1" aria-label="Two simplification rules">
+  <h2>In the long run, only the biggest term matters</h2>
+  <div class="body two">
+    <div class="col">
+      <p class="small">Share of 3<i class="m">n</i>² + 5<i class="m">n</i> + 2 that comes from the <span class="t-bad">3<i class="m">n</i>²</span> part</p>
+      <div class="panel"><div class="bars" id="share-bars"></div></div>
+    </div>
+    <div class="col" style="justify-content:center">
+      <div class="panel"><h3>Rule 1: keep only the biggest term</h3><p class="small">The smaller terms become tiny next to it.</p></div>
+      <div class="panel"><h3>Rule 2: drop the number in front</h3><p class="small">The 3 depends on the computer, not on the algorithm.</p></div>
+      <div class="eqs">
+        <div class="eq">3<i>n</i>² + 5<i>n</i> + 2 &nbsp;→&nbsp; 3<i>n</i>² &nbsp;→&nbsp; <i>n</i>²</div>
+        <div class="eq key">We write <i>O</i>(<i>n</i>²) <span class="note">“Big O of n squared”</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="take"><b>Remember</b><span>Big O: keep the biggest term, drop the number in front.</span></p>
+  <aside class="notes">
+    <p>And in the long run, two things stop mattering.</p>
+    <p>First, smaller terms: in 3n² + 5n + 2, at n = 1,000 the 3n² part is already 99.8% of the total.</p>
+    <p>Second, the number in front: the 3 depends on the computer, not on the algorithm.</p>
+    <p>So 3n² + 5n + 2 becomes simply O(n²). Keep the biggest term, drop the number in front.</p>
+  </aside>
+</section>
+
+<!-- 8 DEFINITION -->
+<section class="slide" id="definition" data-t="55" data-part="2" aria-label="The official definition">
+  <h2>The official definition: a ceiling for <i>f</i></h2>
+  <div class="body two">
+    <div class="col">
+      <div class="panel fig"><svg id="fig-wit" role="img" aria-label="f of n equals n squared plus 30 under the ceiling C times n squared, from n zero on"></svg></div>
+      <label class="range"><span>Lift the ceiling: <i class="m">C</i> =</span><input id="cC" type="range" min="1" max="4" step="0.25" value="2"><output id="cC-out"></output></label>
+      <label class="range"><span>Start checking at <i class="m">n</i><sub>0</sub> =</span><input id="cN" type="range" min="0" max="10" step="1" value="6"><output id="cN-out"></output></label>
+    </div>
+    <div class="col">
+      <p class="formula" aria-label="f of n is big O of g of n if there exist C and n zero such that for every n at least n zero, f of n is at most C times g of n"><span><i>f</i>(<i>n</i>) = <i>O</i>(<i>g</i>(<i>n</i>))</span> if<br><span>∃<i>C</i> &gt; 0 &nbsp;∃<i>n</i><sub>0</sub> &nbsp;∀<i>n</i> ≥ <i>n</i><sub>0</sub> :</span> <span><i>f</i>(<i>n</i>) ≤ <i>C</i>·<i>g</i>(<i>n</i>)</span></p>
+      <div class="panel">
+        <p style="margin-bottom:.35em"><span class="t-good"><b><i class="m">g</i></b></span> is the shape of the ceiling</p>
+        <p style="margin-bottom:.35em"><b class="m"><i>C</i></b> lifts it (the number in front doesn't matter)</p>
+        <p><b class="m"><i>n</i><sub>0</sub></b> is where we start checking (small inputs don't matter)</p>
+      </div>
+      <p class="small"><span class="t-bad">Coral: <i class="m">f</i>(<i class="m">n</i>) = <i class="m">n</i>² + 30.</span> <span class="t-good">Teal: the ceiling <i class="m">C</i>·<i class="m">n</i>².</span> <span class="mark">Yellow: <i class="m">n</i> ≥ <i class="m">n</i><sub>0</sub>.</span></p>
+      <div class="verdict" id="wit-verdict" aria-live="polite"><span class="dot"></span><span></span></div>
+    </div>
+  </div>
+  <p class="take"><b>Remember</b><span>f = O(g): from some point on, f stays under C times g.</span></p>
+  <aside class="notes">
+    <p>Now the official definition. It says the same thing as our two rules, but precisely.</p>
+    <p>f is O(g) if there's a number C and a starting point n₀ such that, for every n from n₀ on, f(n) is at most C times g(n).</p>
+    <p>Think of a ceiling: g is its shape, C lifts it, n₀ is where we start checking.</p>
+    <p class="act">[Point at the chart]</p>
+    <p>Here f is n² + 30, and the ceiling is 2n². Before 6, f pokes through, and we don't care. From 6 on it stays under. So C = 2 and n₀ = 6 work. They're called witnesses.</p>
+    <p class="act">[Move C down to 1]</p>
+    <p>With C = 1, no starting point works, because n² + 30 is always above n².</p>
+  </aside>
+</section>
+
+<!-- 9 PROVE -->
+<section class="slide" id="prove" data-t="45" data-part="2" aria-label="Proving and disproving">
+  <h2>Proving it: find the witnesses <i>C</i> and <i>n</i><sub>0</sub></h2>
+  <div class="body halves">
+    <div class="col">
+      <div class="panel good"><h3 class="t-good">Prove: 3<i class="m">n</i>² + 5<i class="m">n</i> + 2 = <i class="m">O</i>(<i class="m">n</i>²)</h3><p class="small">For <i class="m">n</i> ≥ 1, every term can become an <i class="m">n</i>² term, because <i class="m">n</i> ≤ <i class="m">n</i>² and 1 ≤ <i class="m">n</i>².</p></div>
+      <div class="eqs">
+        <div class="eq">3<i>n</i>² + 5<i>n</i> + 2</div>
+        <div class="eq">≤ 3<i>n</i>² + 5<i>n</i>² + 2<i>n</i>²</div>
+        <div class="eq">= 10<i>n</i>² <span class="note">3 + 5 + 2 = 10</span></div>
+        <div class="eq key"><i>C</i> = 10, &nbsp;<i>n</i><sub>0</sub> = 1 &nbsp;✓</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel bad"><h3 class="t-bad">Disprove: <i class="m">n</i>² is not <i class="m">O</i>(<i class="m">n</i>)</h3><p class="small">Show that no ceiling can ever work.</p></div>
+      <div class="eqs">
+        <div class="eq"><i>n</i>² ≤ <i>C</i>·<i>n</i></div>
+        <div class="eq">would mean &nbsp;<i>n</i> ≤ <i>C</i> <span class="note">divide by n</span></div>
+        <div class="eq key">but <i>n</i> grows past any fixed <i>C</i> &nbsp;✗</div>
+      </div>
+      <p class="small">Logic link: negating “∃<i class="m">C</i> ∀<i class="m">n</i>” gives “∀<i class="m">C</i> ∃<i class="m">n</i>”. For every ceiling, some <i class="m">n</i> breaks it.</p>
+    </div>
+  </div>
+  <p class="take"><b>Remember</b><span>Prove: find C and n₀. Disprove: n eventually beats any C.</span></p>
+  <aside class="notes">
+    <p>To prove a Big O claim, we just find witnesses.</p>
+    <p>Take 3n² + 5n + 2. For n at least 1, n is at most n², and 1 is at most n². So every term can become an n² term: 3n² + 5n² + 2n² = 10n². C = 10, n₀ = 1, done.</p>
+    <p>To prove something is NOT Big O, we show no ceiling can work. n² ≤ C·n would mean n ≤ C, but n keeps growing past any number C. So n² is not O(n).</p>
+  </aside>
+</section>
+
+<!-- 10 LIMIT -->
+<section class="slide" id="limits" data-t="45" data-part="2" aria-label="The limit shortcut">
+  <h2>The calculus shortcut: divide <i>f</i> by <i>g</i> and watch</h2>
+  <div class="body two-r">
+    <div class="col">
+      <div class="eqs">
+        <div class="eq sm">(3<i>n</i>² + 5<i>n</i> + 2) / <i>n</i>² for <i>n</i> = 1, 10, 100, 1,000:</div>
+        <div class="eq key">10 → 3.52 → 3.05 → 3.005 → settles at 3</div>
+      </div>
+      <div class="eqs">
+        <div class="eq sm">ends at 0 → <i>f</i> grows slower → <i>f</i> = <i>O</i>(<i>g</i>)</div>
+        <div class="eq sm">ends at a number → same growth → <i>f</i> = <i>O</i>(<i>g</i>)</div>
+        <div class="eq sm">grows forever → <i>f</i> grows faster → not <i>O</i>(<i>g</i>)</div>
+      </div>
+      <div class="panel good"><h3 class="t-good">Why a number proves it</h3><p class="small">If the ratio settles at 3, eventually it's below 4. So <i class="m">f</i> &lt; 4·<i class="m">g</i>, and <i class="m">C</i> = 4 is a witness.</p></div>
+    </div>
+    <div class="col">
+      <div class="seg" id="lim-pick" role="group" aria-label="Pair of functions"></div>
+      <div class="panel fig"><svg id="fig-lim" role="img" aria-label="The ratio f over g as n grows"></svg></div>
+      <p id="lim-text" class="small" aria-live="polite"></p>
+    </div>
+  </div>
+  <p class="take"><b>Remember</b><span>If f / g settles at a number, f = O(g).</span></p>
+  <aside class="notes">
+    <p>The project asks for calculus, and here it is: divide f by g and watch where the ratio ends up as n grows.</p>
+    <p class="act">[Point at the table]</p>
+    <p>For our example the ratio goes 10, 3.5, 3.05, 3.005: it settles at 3. If it settles at a number, f is O(g), because eventually the ratio is below that number plus one. So C = 4 works.</p>
+    <p class="act">[Click the other two buttons]</p>
+    <p>If it goes to 0, f grows slower, like log n against n. If it grows forever, like n² over n, f is not O(g). That's the relation between two functions going to infinity: their ratio tells us who wins.</p>
+  </aside>
+</section>
+
+<!-- 11 COMPUTERS -->
+<section class="slide" id="computers" data-t="40" data-part="3" aria-label="Why computers love Big O">
+  <h2>A faster computer changes the constant. A better algorithm changes the growth.</h2>
+  <div class="body two">
+    <div class="col">
+      <div class="eqs"><div class="eq key">time = <span class="t-bad">steps</span> × <span class="t-good">time per step</span></div></div>
+      <div class="controls"><span class="small">Buy a computer that is</span><div class="seg" id="speed-pick" role="group" aria-label="Speed-up"></div></div>
+      <p class="small">How much more data it handles in the same time:</p>
+      <div class="panel"><div class="bars" id="speed-bars"></div></div>
+    </div>
+    <div class="col" style="justify-content:center">
+      <div class="panel good">
+        <h3 class="t-good">Or change the algorithm</h3>
+        <p>Sorting 1 billion items with <i class="m">n</i> log <i class="m">n</i> instead of <i class="m">n</i>² needs</p>
+        <p class="t-good" style="margin:.2em 0;font-size:calc(var(--fs-title)*.85);font-weight:700;line-height:1.15">33 million times fewer steps</p>
+        <p class="small">To get that from hardware alone, computers would have to double in speed 25 times in a row.</p>
+      </div>
+      <p class="small">That's why Big O ignores the number in front: it's the part the hardware controls.</p>
+    </div>
+  </div>
+  <p class="take"><b>Remember</b><span>Hardware changes the number in front; algorithms change the growth.</span></p>
+  <aside class="notes">
+    <p>Why do computer scientists love this? Running time is steps times time per step. A faster computer only changes the time per step, a constant, and Big O ignores constants.</p>
+    <p class="act">[Click "100× faster"]</p>
+    <p>A computer 100 times faster lets an n algorithm handle 100 times more data in the same time, an n² algorithm only 10 times more, and a 2ⁿ algorithm only 7 more items.</p>
+    <p>But changing the algorithm from n² to n log n, for a billion items, means 33 million times fewer steps. Hardware changes the constant; algorithms change the growth.</p>
+  </aside>
+</section>
+
+<!-- 12 SORTING -->
+<section class="slide" id="sorting" data-t="50" data-part="3" aria-label="Analysing sorting algorithms">
+  <h2>Two ways to sort: handshakes or cutting in half</h2>
+  <div class="body halves">
+    <div class="col">
+      <h3 style="margin:0;font-size:var(--fs-body)" class="t-bad">Simple sorts (selection, bubble): like handshakes</h3>
+      <div class="panel fig" style="min-height:200px"><svg id="fig-hands" role="img" aria-label="Every item connected to every other item"></svg></div>
+      <label class="range"><span>Items <i class="m">n</i> =</span><input id="hn" type="range" min="2" max="16" step="1" value="8"><output id="hn-out"></output></label>
+      <div class="eq key sm" style="font-size:var(--fs-math)"><span id="hands-eq"></span></div>
+    </div>
+    <div class="col">
+      <h3 style="margin:0;font-size:var(--fs-body)" class="t-good">Merge sort: cut in half, then merge</h3>
+      <div class="panel fig" style="min-height:200px"><svg id="fig-tree" role="img" aria-label="8 items halved into 4, 2 and 1 over three levels"></svg></div>
+      <div class="eqs">
+        <div class="eq">levels of halving = log<sub>2</sub> <i>n</i> <span class="note">8 → 4 → 2 → 1 is 3 levels</span></div>
+        <div class="eq key">≈ <i>n</i> per level × log<sub>2</sub> <i>n</i> levels = <i>O</i>(<i>n</i> log <i>n</i>)</div>
+      </div>
+    </div>
+  </div>
+  <p class="take"><b>Remember</b><span>Simple sorts ≈ n²/2 comparisons. Merge sort ≈ n log₂ n.</span></p>
+  <aside class="notes">
+    <p>Let's apply it to sorting. One step is one comparison.</p>
+    <p>Simple sorts like selection or bubble sort work like handshakes: they compare each item with the rest.</p>
+    <p class="act">[Move the slider]</p>
+    <p>With n items that's n(n−1)/2 comparisons, about n²/2, so O(n²).</p>
+    <p>Merge sort is smarter: cut the list in half again and again until the pieces have 1 item. That's log₂ n levels. Then merge back; each level costs about n comparisons. So n times log n.</p>
+  </aside>
+</section>
+
+<!-- 13 RACE DEMO -->
+<section class="slide" id="sort-race" data-t="35" data-part="3" aria-label="Sorting race">
+  <h2>Same input, one comparison per tick: watch the counters</h2>
+  <div class="controls">
+    <div class="seg" id="race-n" role="group" aria-label="Number of items"></div>
+    <div class="seg" id="race-input" role="group" aria-label="Input order"></div>
+    <button class="btn primary" id="race-go" type="button">Start race</button>
+    <span class="small" id="race-theory"></span>
+  </div>
+  <div class="lanes" id="lanes"></div>
+  <p class="take"><b>Remember</b><span>Same data, same computer: n log n finishes long before n².</span></p>
+  <aside class="notes">
+    <p>Let's watch it. Same input, one comparison per tick for each algorithm.</p>
+    <p class="act">[Random, 128, Start race]</p>
+    <p>Merge sort and quicksort finish almost immediately; bubble sort takes forever. Look at the counters.</p>
+    <p class="act">[Click "Sorted", then Start race]</p>
+    <p>On a list that's already sorted, insertion sort and bubble sort finish instantly: that's their best case. But this quicksort hits its worst case. That's why we always say whether we mean the best, average or worst case.</p>
+  </aside>
+</section>
+
+<!-- 14 RESULTS -->
+<section class="slide" id="results" data-t="35" data-part="3" aria-label="Results and the n log n floor">
+  <h2>No sort that compares can beat <i>n</i> log <i>n</i></h2>
+  <div class="body two">
+    <div class="panel" style="align-self:start">
+      <table>
+        <thead><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th></tr></thead>
+        <tbody>
+          <tr class="t-bad"><td>Bubble sort</td><td class="m-cell"><i>n</i></td><td class="m-cell"><i>n</i>²</td><td class="m-cell"><i>n</i>²</td></tr>
+          <tr class="t-bad"><td>Insertion sort</td><td class="m-cell"><i>n</i></td><td class="m-cell"><i>n</i>²</td><td class="m-cell"><i>n</i>²</td></tr>
+          <tr class="t-bad"><td>Selection sort</td><td class="m-cell"><i>n</i>²</td><td class="m-cell"><i>n</i>²</td><td class="m-cell"><i>n</i>²</td></tr>
+          <tr><td>Quicksort</td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell t-bad"><i>n</i>²</td></tr>
+          <tr class="t-good"><td>Merge sort</td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td></tr>
+          <tr class="t-good"><td>Heapsort</td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td><td class="m-cell"><i>n</i> log <i>n</i></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col" style="justify-content:center">
+      <div class="panel good">
+        <h3 class="t-good">Why: the “20 questions” game</h3>
+        <p class="small">Each comparison is a yes/no question. <i class="m">n</i> items can be in <i class="m">n</i>! different orders, and each question at best cuts the options in half.</p>
+      </div>
+      <div class="eqs">
+        <div class="eq">questions needed ≥ log<sub>2</sub>(<i>n</i>!)</div>
+        <div class="eq key">log<sub>2</sub>(<i>n</i>!) ≈ <i>n</i> log<sub>2</sub> <i>n</i></div>
+        <div class="eq">3 items: 3! = 6 orders → 3 questions</div>
+      </div>
+    </div>
+  </div>
+  <p class="take"><b>Remember</b><span>Merge sort and heapsort are as fast as comparison sorting can be.</span></p>
+  <aside class="notes">
+    <p>In summary: the simple sorts are n². Merge sort and heapsort are n log n. Quicksort is n log n on average but n² in its worst case.</p>
+    <p>And no sort that works by comparing can do better. Think of 20 questions: each comparison is a yes/no question, and n items can be in n! orders. Each question can at best cut the options in half, so you need about log₂(n!) questions, which grows like n log n.</p>
+  </aside>
+</section>
+
+<!-- 15 CONCLUSION -->
+<section class="slide" id="conclusion" data-t="20" data-part="3" aria-label="Conclusion">
+  <h2>What to remember</h2>
+  <div class="body">
+    <div class="takeaways">
+      <div class="panel"><p><b>Big O measures growth.</b> Keep the biggest term, drop the number in front: 3<i class="m">n</i>² + 5<i class="m">n</i> + 2 = <i class="m">O</i>(<i class="m">n</i>²).</p></div>
+      <div class="panel"><p><b>Officially:</b> <span class="m">∃<i>C</i> ∃<i>n</i><sub>0</sub> ∀<i>n</i> ≥ <i>n</i><sub>0</sub> : <i>f</i>(<i>n</i>) ≤ <i>C</i>·<i>g</i>(<i>n</i>)</span>. A ceiling, checked with witnesses or with the limit of <i class="m">f</i>/<i class="m">g</i>.</p></div>
+      <div class="panel"><p><b>For computers:</b> it ignores what the hardware controls. <span class="t-bad">Simple sorts are <i class="m">n</i>²</span>; <span class="t-good">merge sort is <i class="m">n</i> log <i class="m">n</i></span>, the best any comparison sort can do.</p></div>
+    </div>
+    <p class="kicker" style="font-size:var(--fs-title)">Thank you. Questions?</p>
+  </div>
+  <aside class="notes">
+    <p>To conclude. Big O measures how the number of steps grows. Officially, f stays under C times g from some point on, and limits give us a shortcut to check it.</p>
+    <p>Because it ignores what depends on the machine, it tells us which algorithm wins on any computer. Thank you, we're happy to take questions.</p>
+  </aside>
+</section>
+
+<!-- 16 REFERENCES -->
+<section class="slide" id="references" data-t="0" data-part="3" aria-label="References">
+  <h2>References</h2>
+  <ol class="refs">
+    <li>Wikipedia, “Big O notation”. <a href="https://en.wikipedia.org/wiki/Big_O_notation">en.wikipedia.org/wiki/Big_O_notation</a></li>
+    <li>Wikipedia, “Time complexity”. <a href="https://en.wikipedia.org/wiki/Time_complexity">en.wikipedia.org/wiki/Time_complexity</a></li>
+    <li>Wikipedia, “Sorting algorithm”. <a href="https://en.wikipedia.org/wiki/Sorting_algorithm">en.wikipedia.org/wiki/Sorting_algorithm</a></li>
+    <li>K. H. Rosen, <i>Discrete Mathematics and Its Applications</i>, 8th ed., McGraw-Hill, 2019. Section 3.2, “The Growth of Functions”.</li>
+    <li>T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, <i>Introduction to Algorithms</i>, 4th ed., MIT Press, 2022. Chapter 3 and Section 8.1.</li>
+    <li>D. E. Knuth, “Big Omicron and big Omega and big Theta”, <i>ACM SIGACT News</i> 8(2), 1976.</li>
+  </ol>
+  <p class="small">The next slides are backups for questions.</p>
+  <aside class="notes"><p>Only show this if asked. The next slides are backups: the O, Ω, Θ family; why n log n is a floor; fine print; when constants matter.</p></aside>
+</section>
+
+<!-- BACKUPS -->
+<section class="slide" id="b-family" data-t="0" data-backup aria-label="Backup: O, Omega, Theta">
+  <p class="small">Backup for questions</p>
+  <h2>The family: <i>O</i>, Ω, Θ and little <i>o</i></h2>
+  <div class="body">
+    <div class="panel"><table>
+      <thead><tr><th>Notation</th><th>Definition (some <i class="m">C</i> &gt; 0, all <i class="m">n</i> ≥ <i class="m">n</i><sub>0</sub>)</th><th>Think of it as</th><th>Ratio <i class="m">f</i>/<i class="m">g</i> ends at</th></tr></thead>
+      <tbody>
+        <tr><td class="m-cell"><i>f</i> = <i>O</i>(<i>g</i>)</td><td class="m-cell"><i>f</i>(<i>n</i>) ≤ <i>C</i>·<i>g</i>(<i>n</i>)</td><td>≤, a ceiling</td><td>a number (or 0)</td></tr>
+        <tr><td class="m-cell"><i>f</i> = Ω(<i>g</i>)</td><td class="m-cell"><i>f</i>(<i>n</i>) ≥ <i>C</i>·<i>g</i>(<i>n</i>)</td><td>≥, a floor</td><td>a number above 0 (or ∞)</td></tr>
+        <tr><td class="m-cell"><i>f</i> = Θ(<i>g</i>)</td><td class="m-cell">both of the above</td><td>=, same growth</td><td>a number above 0</td></tr>
+        <tr><td class="m-cell"><i>f</i> = <i>o</i>(<i>g</i>)</td><td class="m-cell">below every multiple of <i>g</i>, eventually</td><td>&lt;, strictly slower</td><td>0</td></tr>
+      </tbody>
+    </table></div>
+    <p>Example: insertion sort's best case is Θ(<i class="m">n</i>) and its worst case is Θ(<i class="m">n</i>²). Saying “insertion sort is <i class="m">O</i>(<i class="m">n</i>²)” is true for every input.</p>
+  </div>
+  <aside class="notes"><p>Use if asked about Omega or Theta. O is like ≤, Omega like ≥, Theta like =, little o like strict &lt;.</p></aside>
+</section>
+
+<section class="slide" id="b-lower-bound" data-t="0" data-backup aria-label="Backup: the n log n floor">
+  <p class="small">Backup for questions</p>
+  <h2>Why no comparison sort beats <i>n</i> log <i>n</i></h2>
+  <div class="body two">
+    <div class="panel fig"><svg id="fig-dtree" role="img" aria-label="Decision tree for sorting three items a, b, c with six leaves"></svg></div>
+    <div class="eqs" style="align-self:center">
+      <div class="eq" style="white-space:normal">A comparison sort is a yes/no decision tree.</div>
+      <div class="eq" style="white-space:normal">It needs a different leaf for each of the <i>n</i>! orders.</div>
+      <div class="eq">height <i>h</i> → at most 2<sup><i>h</i></sup> leaves → 2<sup><i>h</i></sup> ≥ <i>n</i>!</div>
+      <div class="eq"><i>h</i> ≥ log<sub>2</sub>(<i>n</i>!)</div>
+      <div class="eq"><i>n</i>! ≥ (<i>n</i>/2)<sup><i>n</i>/2</sup> <span class="note">the top half of the factors are ≥ n/2</span></div>
+      <div class="eq key"><i>h</i> ≥ (<i>n</i>/2)·log<sub>2</sub>(<i>n</i>/2) = Ω(<i>n</i> log <i>n</i>)</div>
+    </div>
+  </div>
+  <aside class="notes"><p>Use if asked why n log n is a floor. For 3 items there are 6 orders, so at least 6 leaves, so height at least log₂6 ≈ 2.6: 3 comparisons in the worst case. Counting sort and radix sort escape this because they don't compare.</p></aside>
+</section>
+
+<section class="slide" id="b-fine-print" data-t="0" data-backup aria-label="Backup: fine print">
+  <p class="small">Backup for questions</p>
+  <h2>Fine print worth knowing</h2>
+  <div class="body halves">
+    <div class="col">
+      <div class="panel"><h3>The “=” only works one way</h3><p class="small"><i class="m">n</i> = <i class="m">O</i>(<i class="m">n</i>²), but “<i class="m">O</i>(<i class="m">n</i>²) = <i class="m">n</i>” is nonsense. Read it as <i class="m">f</i> ∈ <i class="m">O</i>(<i class="m">g</i>): a set of functions.</p></div>
+      <div class="panel"><h3>The limit test is a shortcut, not the definition</h3><p class="small"><i class="m">n</i>(2 + sin <i class="m">n</i>) ≤ 3<i class="m">n</i>, so it is <i class="m">O</i>(<i class="m">n</i>). But the ratio 2 + sin <i class="m">n</i> never settles. Then use the definition directly.</p></div>
+    </div>
+    <div class="col">
+      <div class="panel"><h3>The base of log doesn't matter</h3><p class="small">log<sub>10</sub> <i class="m">n</i> = log<sub>2</sub> <i class="m">n</i> / log<sub>2</sub> 10: only a constant factor apart.</p></div>
+      <div class="panel"><h3>Big O is not “worst case”</h3><p class="small">Best, average and worst case are three different step counts. <i class="m">O</i>, Ω and Θ can describe any of them.</p></div>
+      <div class="panel"><h3>History</h3><p class="small">Bachmann introduced <i class="m">O</i> in 1894 (for <i>Ordnung</i>, “order”). Landau added little <i class="m">o</i> in 1909. Knuth brought Ω and Θ into computer science in 1976.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Use for tricky questions about notation, limits, logarithm bases, worst case or history.</p></aside>
+</section>
+
+<section class="slide" id="b-constants" data-t="0" data-backup aria-label="Backup: when constants matter">
+  <p class="small">Backup for questions</p>
+  <h2>When the number in front does matter</h2>
+  <div class="body halves">
+    <div class="col">
+      <p>Big O compares growth, not speed at one particular <i class="m">n</i>. For small inputs, an <i class="m">n</i>² algorithm with a tiny constant can win.</p>
+      <p>That's why real sorting libraries are hybrids: Timsort (Python, Java) and introsort (C++) hand small pieces to insertion sort.</p>
+    </div>
+    <div class="col">
+      <p>Quicksort's <i class="m">n</i>² worst case is avoided in practice with a random pivot (expected <i class="m">n</i> log <i class="m">n</i>), and introsort switches to heapsort if things go badly.</p>
+      <p>Sorting without comparing (counting sort, radix sort) can be <i class="m">O</i>(<i class="m">n</i> + <i class="m">k</i>) for whole numbers in a small range.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Use if asked "so constants never matter?". They matter for small n and in practice; Big O tells you what happens as n grows.</p></aside>
+</section>
+</main>
+
+<div id="progress" aria-hidden="true"></div>
+<nav id="nav" aria-label="Slide controls">
+  <button id="prev" aria-label="Previous slide">←</button>
+  <span id="count" aria-live="polite"></span>
+  <button id="next" aria-label="Next slide">→</button>
+  <button id="notes-btn" aria-label="Show speaker notes" aria-pressed="false">N</button>
+  <button id="fs-btn" aria-label="Full screen">⤢</button>
+</nav>
+<aside id="notes" hidden aria-label="Speaker notes"></aside>
+<span id="probe" style="position:absolute;width:0;height:0;overflow:hidden"></span>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const deck = $('#deck'), slides = $$('.slide');
+const mainCount = slides.filter(s => !s.hasAttribute('data-backup')).length;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur = 0;
+
+/* ---------- where-we-are path ---------- */
+const PARTS = ['The basics', 'The maths', 'Using it'];
+for (const s of slides) {
+  const p = +s.dataset.part;
+  if (!p || s.hasAttribute('data-backup')) continue;
+  const top = document.createElement('div'); top.className = 'top';
+  const idx = slides.indexOf(s) + 1;
+  top.innerHTML = `<div class="path">${PARTS.map((n, i) => `<span class="${i + 1 === p ? 'on' : i + 1 < p ? 'done' : ''}">${i + 1}. ${n}</span>`).join('')}</div><span class="slidenum">${idx} / ${mainCount}</span>`;
+  s.prepend(top);
+}
+
+/* ---------- helpers ---------- */
+const group = n => Math.round(n).toLocaleString('en-US');
+const round3 = v => v >= 100 ? group(v) : String(parseFloat(v.toFixed(v >= 10 ? 1 : 2)));
+const sci = lg => { const k = Math.floor(lg), m = 10 ** (lg - k); const mm = m.toFixed(1); return (mm === '1.0' ? '' : mm + ' × ') + '10<sup>' + group(k) + '</sup>'; };
+const fmtBig = v => v < 1e7 ? (v < 100 && v % 1 ? v.toFixed(1) : group(v)) : sci(Math.log10(v));
+const LOG_YEAR_S = Math.log10(365.25 * 86400);
+function fmtTime(lgns) {
+  if (lgns < 3) return round3(10 ** lgns) + ' ns';
+  if (lgns < 6) return round3(10 ** (lgns - 3)) + ' µs';
+  if (lgns < 9) return round3(10 ** (lgns - 6)) + ' ms';
+  const s = 10 ** (lgns - 9);
+  if (s < 60) return round3(s) + ' s';
+  if (s < 3600) return round3(s / 60) + ' min';
+  if (s < 86400) return round3(s / 3600) + ' hours';
+  if (s < 86400 * 365.25) return round3(s / 86400) + ' days';
+  return group(10 ** (lgns - 9 - LOG_YEAR_S)) + ' years';
+}
+function friendly(lgns) { // time in plain words, rounded the way a person would say it
+  const s = 10 ** (lgns - 9), two = v => String(+v.toPrecision(2)), pl = (v, w) => `${v} ${w}${v === '1' ? '' : 's'}`;
+  if (s < 1e-3) return pl(two(s * 1e6), 'microsecond');
+  if (s < 0.01) return pl(two(s * 1e3), 'millisecond');
+  if (s < 60) return pl(two(s), 'second');
+  if (s < 3600) return pl(String(Math.round(s / 60)), 'minute');
+  if (s < 86400) return pl(String(Math.round(s / 3600)), 'hour');
+  if (s < 86400 * 365.25) return pl(String(Math.round(s / 86400)), 'day');
+  return pl(group(s / (86400 * 365.25)), 'year');
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const observers = [];
+function mount(svg, draw) {
+  const f = () => { const W = svg.clientWidth, H = svg.clientHeight; if (W < 20 || H < 20) return; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = draw(W, H); };
+  const ro = new ResizeObserver(f); ro.observe(svg); observers.push(ro); return f;
+}
+function niceTicks(max, count) {
+  const raw = max / count, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p;
+  const step = (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p, out = [];
+  for (let v = 0; v <= max * 1.0001; v += step) out.push(+v.toPrecision(12));
+  return out;
+}
+const tickLbl = v => v >= 1e6 ? (v / 1e6) + 'M' : v >= 1e4 ? (v / 1e3) + 'k' : String(+v.toPrecision(6));
+function frame(W, H, xmax, ymax, opt = {}) {
+  const fs = Math.max(12, Math.min(17, W / 40));
+  const m = { l: opt.l ?? fs * 3.4, r: opt.r ?? fs * 4.4, t: opt.t ?? fs * 1.4, b: opt.b ?? fs * 2.6 };
+  const x0 = opt.xmin ?? 0;
+  const sx = x => m.l + (x - x0) / (xmax - x0) * (W - m.l - m.r);
+  const sy = y => H - m.b - y / ymax * (H - m.t - m.b);
+  const small = W < 480;
+  let g = '';
+  const xt = opt.xticks || niceTicks(xmax - x0, small ? 3 : 5).map(v => v + x0).filter(v => v <= xmax);
+  const yt = opt.yticks || niceTicks(ymax, small ? 3 : 4).filter(v => v <= ymax);
+  for (const v of yt) g += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}"/><text x="${m.l - 8}" y="${sy(v) + fs * .35}" text-anchor="end" font-size="${fs * .82}" fill="var(--muted)">${tickLbl(v)}</text>`;
+  for (const v of xt) g += `<text x="${sx(v)}" y="${H - m.b + fs * 1.3}" text-anchor="middle" font-size="${fs * .82}" fill="var(--muted)">${tickLbl(v)}</text>`;
+  g += `<path class="axis" d="M${m.l},${m.t} V${H - m.b} H${W - m.r}"/><text x="${W - m.r}" y="${H - m.b + fs * 2.4}" text-anchor="end" font-size="${fs}" class="serif">n</text>`;
+  const clip = `c${Math.random().toString(36).slice(2, 8)}`;
+  g += `<clipPath id="${clip}"><rect x="${m.l}" y="${m.t - 2}" width="${W - m.l - m.r + 2}" height="${H - m.t - m.b + 2}"/></clipPath>`;
+  return { sx, sy, m, fs, g, clip, small };
+}
+function pathOf(fn, a, b, sx, sy, steps = 260) {
+  let d = '';
+  for (let i = 0; i <= steps; i++) { const x = a + (b - a) * i / steps, y = fn(x); if (!isFinite(y)) continue; d += (d ? 'L' : 'M') + sx(x).toFixed(1) + ',' + sy(y).toFixed(1); }
+  return d;
+}
+function seg(el, items, initial, onPick) {
+  el.innerHTML = items.map(([v, label]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === initial}">${label}</button>`).join('');
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of el.children) x.setAttribute('aria-pressed', x === b); onPick(b.dataset.v); });
+  onPick(initial);
+}
+
+/* ---------- 1 title ---------- */
+let titleDrawn = false;
+mount($('#fig-title'), (W, H) => {
+  const F = frame(W, H, 20, 100, { xmin: 1, xticks: [1, 5, 10, 15, 20], r: Math.max(70, W * .16), t: Math.max(34, H * .09), l: 44 });
+  const curves = [['log n', x => Math.log2(x), '--c-log'], ['n', x => x, '--c-lin'], ['n log n', x => x * Math.log2(x), '--c-nlog'], ['n²', x => x * x, '--c-sq'], ['2ⁿ', x => 2 ** x, '--c-exp']];
+  const anim = titleDrawn || reduce ? '' : 'anim';
+  let s = F.g + `<g clip-path="url(#${F.clip})">`;
+  curves.forEach(([, fn, c], i) => s += `<path class="ln ${anim}" stroke="var(${c})" pathLength="1" style="animation-delay:${i * .18}s" d="${pathOf(fn, 1, 20, F.sx, F.sy)}"/>`);
+  s += '</g>';
+  curves.forEach(([lbl, fn, c], i) => {
+    let x = 20, y = fn(20), anchor = 'start', dx = 8, dy = 5;
+    if (y > 100) { let lo = 1, hi = 20; for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; fn(mid) > 100 ? hi = mid : lo = mid; } x = lo; y = 100; anchor = 'middle'; dx = 0; dy = -10; }
+    s += `<text class="serif ${anim}" fill="var(${c})" style="animation-delay:${1.2 + i * .15}s" x="${F.sx(x) + dx}" y="${F.sy(y) + dy}" text-anchor="${anchor}" font-size="${F.fs * 1.35}" font-weight="700">${lbl}</text>`;
+  });
+  titleDrawn = true;
+  return s;
+});
+
+/* ---------- 2 hook ---------- */
+seg($('#hook-n'), [['1000', '1,000'], ['1000000', '1 million'], ['1000000000', '1 billion']], '1000000', v => {
+  const n = +v, la = Math.log10(n * Math.log2(n)), lb = 2 * Math.log10(n);
+  $('#hook-a').textContent = friendly(la); $('#hook-b').textContent = friendly(lb);
+  $('#hook-am').style.width = Math.max(.8, 10 ** (la - lb) * 100) + '%'; $('#hook-bm').style.width = '100%';
+  $('#hook-as').innerHTML = `about <i class="m">n</i> log <i class="m">n</i> = ${fmtBig(n * Math.log2(n))} steps`;
+  $('#hook-bs').innerHTML = `about <i class="m">n</i>² = ${fmtBig(n * n)} steps`;
+  $('#hook-title').textContent = `Same computer, same numbers: ${friendly(la)} or ${friendly(lb)}`;
+});
+
+/* ---------- 3 search ---------- */
+const NAMES = ['Leo', 'Maya', 'Omar', 'Sara', 'Tom', 'Ines', 'Raj', 'Lucia', 'Ken', 'Eva', 'Nico', 'Zoe', 'Ali', 'Mia', 'Hugo', 'Lena', 'Ivan', 'Rosa', 'Yuki', 'Paul', 'Dana', 'Max', 'Noor', 'Ana'];
+let listN = 12, searchTimer = 0;
+function drawNames() {
+  $('#names').innerHTML = (listN === 12 ? NAMES.slice(0, 11).concat('Ana') : NAMES.slice(0, 23).concat('Ana')).map(n => `<span>${n}</span>`).join('');
+  $('#search-count').textContent = '0';
+  $('#n-words').textContent = `${listN} names`;
+  $('#search-double').textContent = listN === 12 ? 'Double the list' : 'Back to 12 names';
+}
+$('#search-go').addEventListener('click', () => {
+  clearInterval(searchTimer);
+  const cells = $$('#names span'); cells.forEach(c => c.className = ''); let i = 0;
+  const step = () => {
+    if (i > 0) cells[i - 1].className = cells[i - 1].textContent === 'Ana' ? 'found' : 'seen';
+    if (i >= cells.length || (i > 0 && cells[i - 1].textContent === 'Ana')) { clearInterval(searchTimer); return; }
+    cells[i].className = 'look'; i++; $('#search-count').textContent = i;
+    if (cells[i - 1].textContent === 'Ana') { cells[i - 1].className = 'found'; clearInterval(searchTimer); }
+  };
+  if (reduce) { while (i < cells.length) step(); } else { step(); searchTimer = setInterval(step, listN > 12 ? 140 : 230); }
+});
+$('#search-double').addEventListener('click', () => { clearInterval(searchTimer); listN = listN === 12 ? 24 : 12; drawNames(); });
+drawNames();
+
+/* ---------- 4 doubling ---------- */
+const dblRows = [['log₂ n', n => Math.log2(n), '+1', '--c-log', 'only one more step'], ['n', n => n, '×2', '--c-lin', 'twice the work'], ['n²', n => n * n, '×4', '--c-sq', 'four times the work'], ['2ⁿ', n => 2 ** n, 'squared', '--c-exp', 'explodes']];
+let dn = 10, prevN = null;
+function drawDbl() {
+  $('#dbl-n').textContent = dn;
+  $('#dbl-table').innerHTML = `<thead><tr><th>Steps</th>${prevN ? `<th class="num">n = ${prevN}</th><th></th>` : ''}<th class="num">n = ${dn}</th><th>${prevN ? 'What happened' : ''}</th></tr></thead><tbody>` +
+    dblRows.map(([lbl, f, chg, c, words]) => `<tr><td class="m-cell" style="color:var(${c})">${lbl.replace(/n/g, '<i>n</i>')}</td>${prevN ? `<td class="num t-muted">${fmtBig(f(prevN))}</td><td class="t-muted">→</td>` : ''}<td class="num"><b>${fmtBig(f(dn))}</b></td><td>${prevN ? `<span class="chip" style="background:var(${c})">${chg}</span> <span class="small">${words}</span>` : ''}</td></tr>`).join('') + '</tbody>';
+  $('#dbl-go').disabled = dn >= 160;
+}
+$('#dbl-go').addEventListener('click', () => { prevN = dn; dn *= 2; drawDbl(); });
+$('#dbl-reset').addEventListener('click', () => { dn = 10; prevN = null; drawDbl(); });
+drawDbl();
+
+/* ---------- 5 ladder + guessing game ---------- */
+$('#ladder-list').innerHTML = [
+  ['1', 'Open a book at page 1', '1', '--c-one'],
+  ['log <i>n</i>', 'Guess a number with “higher or lower”', '≈ 10', '--c-log'],
+  ['<i>n</i>', 'Read every page once', '1,000', '--c-lin'],
+  ['<i>n</i> log <i>n</i>', 'Sort cleverly (merge sort)', '≈ 10,000', '--c-nlog'],
+  ['<i>n</i>²', 'Everyone shakes hands with everyone', '1,000,000', '--c-sq'],
+  ['2<sup><i>n</i></sup>', 'Try every combination', '≈ 10<sup>301</sup>', '--c-exp'],
+].map(([k, ex, v, c]) => `<div class="rung" style="--c:var(${c})"><span class="k">${k}</span><span class="ex">${ex}</span><span class="v">${v}</span></div>`).join('');
+let gLo, gHi, gSecret, gCount;
+function gNew() { gLo = 1; gHi = 1000; gSecret = 1 + Math.floor(Math.random() * 1000); gCount = 0; gDraw('Press “Next guess”.'); $('#g-go').disabled = false; }
+function gDraw(msg) {
+  const bar = $('#g-bar'); bar.style.left = ((gLo - 1) / 1000 * 100) + '%'; bar.style.width = Math.max(.6, (gHi - gLo + 1) / 1000 * 100) + '%';
+  $('#g-log').innerHTML = `${msg}<br><b>Guesses: ${gCount}</b> &nbsp; options left: ${gHi - gLo + 1}`;
+}
+$('#g-go').addEventListener('click', () => {
+  const g = Math.floor((gLo + gHi) / 2); gCount++;
+  if (g === gSecret) { gLo = gHi = g; gDraw(`Is it ${g}? <b class="t-good">Yes!</b> Found in ${gCount} guesses.`); $('#g-go').disabled = true; return; }
+  if (g < gSecret) { gLo = g + 1; gDraw(`Is it ${g}? Higher.`); } else { gHi = g - 1; gDraw(`Is it ${g}? Lower.`); }
+});
+$('#g-new').addEventListener('click', gNew);
+gNew();
+
+/* ---------- 6 race ---------- */
+const zoom = $('#zoom');
+const zoomX = () => Math.round(20 * 100 ** (zoom.value / 100));
+const drawRace = mount($('#fig-race'), (W, H) => {
+  const X = zoomX(), ymax = Math.max(100 * X, X * X) * 1.08;
+  const F = frame(W, H, X, ymax, { l: Math.max(48, W * .1) });
+  let s = F.g + `<g clip-path="url(#${F.clip})"><path class="ln" stroke="var(--good)" d="${pathOf(x => 100 * x, 0, X, F.sx, F.sy)}"/><path class="ln" stroke="var(--bad)" d="${pathOf(x => x * x, 0, X, F.sx, F.sy)}"/></g>`;
+  let yb = F.sy(100 * X), yr = F.sy(X * X);
+  if (Math.abs(yb - yr) < F.fs * 1.4) { const mid = (yb + yr) / 2; if (100 * X >= X * X) { yb = mid - F.fs * .75; yr = mid + F.fs * .75; } else { yr = mid - F.fs * .75; yb = mid + F.fs * .75; } }
+  s += `<text x="${F.sx(X) + 8}" y="${yb + 5}" font-size="${F.fs * 1.25}" class="serif" fill="var(--good)" font-weight="700">100n</text><text x="${F.sx(X) + 8}" y="${yr + 5}" font-size="${F.fs * 1.25}" class="serif" fill="var(--bad)" font-weight="700">n²</text>`;
+  if (X >= 100) s += `<circle cx="${F.sx(100)}" cy="${F.sy(10000)}" r="7" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.5"/><text x="${F.sx(100) - 10}" y="${F.sy(10000) - 12}" text-anchor="end" font-size="${F.fs}">equal at n = 100</text>`;
+  return s;
+});
+function raceText() {
+  const X = zoomX(), a = 100 * X, b = X * X, r = a > b ? a / b : b / a;
+  $('#zoom-out').textContent = group(X);
+  $('#race-read').innerHTML = `At <i class="m">n</i> = ${group(X)}: <span class="t-good">100<i class="m">n</i> = ${group(a)}</span>, <span class="t-bad"><i class="m">n</i>² = ${group(b)}</span>. ` +
+    (a === b ? 'Exactly equal.' : a > b ? `<span class="t-good">100<i class="m">n</i></span> is ${round3(r)}× bigger.` : `<span class="t-bad"><i class="m">n</i>²</span> is ${round3(r)}× bigger.`);
+}
+zoom.addEventListener('input', () => { drawRace(); raceText(); }); raceText();
+
+/* ---------- 7 share ---------- */
+$('#share-bars').innerHTML = [1, 10, 100, 1000, 1e6].map(n => {
+  const share = 3 * n * n / (3 * n * n + 5 * n + 2) * 100;
+  const txt = share > 99.99 ? share.toFixed(4) : share > 99 ? share.toFixed(1) : share.toFixed(1);
+  return `<span class="k"><i>n</i> = ${n === 1e6 ? '10⁶' : group(n)}</span><div class="track"><div style="width:${share}%;background:var(--bad)"></div></div><span class="v">${txt}%</span><span></span>`;
+}).join('');
+
+/* ---------- 8 ceiling explorer ---------- */
+const cC = $('#cC'), cN = $('#cN');
+const fW = x => x * x + 30;
+const crossAt = C => C > 1 ? Math.sqrt(30 / (C - 1)) : Infinity;
+const drawWit = mount($('#fig-wit'), (W, H) => {
+  const C = +cC.value, n0 = +cN.value, XM = 12, YM = 300, ns = crossAt(C);
+  const F = frame(W, H, XM, YM, { yticks: [0, 100, 200, 300] });
+  let s = `<rect fill="var(--hl-soft)" x="${F.sx(n0)}" y="${F.m.t}" width="${F.sx(XM) - F.sx(n0)}" height="${F.sy(0) - F.m.t}"/>` + F.g + `<g clip-path="url(#${F.clip})">`;
+  const bEnd = Math.min(XM, ns);
+  if (bEnd > n0) { let d = ''; const st = 80;
+    for (let i = 0; i <= st; i++) { const x = n0 + (bEnd - n0) * i / st; d += (i ? 'L' : 'M') + F.sx(x) + ',' + F.sy(fW(x)); }
+    for (let i = st; i >= 0; i--) { const x = n0 + (bEnd - n0) * i / st; d += 'L' + F.sx(x) + ',' + F.sy(C * x * x); }
+    s += `<path fill="var(--bad-soft)" d="${d}Z"/>`; }
+  s += `<path class="ln" stroke="var(--good)" d="${pathOf(x => C * x * x, 0, XM, F.sx, F.sy)}"/><path class="ln" stroke="var(--bad)" d="${pathOf(fW, 0, XM, F.sx, F.sy)}"/></g>`;
+  s += `<line x1="${F.sx(n0)}" x2="${F.sx(n0)}" y1="${F.m.t}" y2="${F.sy(0)}" stroke="var(--hl-ink)" stroke-width="2" stroke-dasharray="5 4"/><text x="${F.sx(n0) + 6}" y="${F.m.t + F.fs * 1.1}" font-size="${F.fs * 1.1}" class="serif">n₀</text>`;
+  const xr = Math.min(XM, Math.sqrt(YM / C) * .97);
+  s += `<text x="${F.sx(xr) - 6}" y="${F.sy(C * xr * xr) + 4}" text-anchor="end" font-size="${F.fs * 1.15}" class="serif" fill="var(--good)" font-weight="700">${C}n²</text>`;
+  s += `<text x="${F.sx(XM) + 8}" y="${F.sy(fW(XM)) + 5}" font-size="${F.fs * 1.15}" class="serif" fill="var(--bad)" font-weight="700">f(n)</text>`;
+  return s;
+});
+function witText() {
+  const C = +cC.value, n0 = +cN.value, ns = crossAt(C), v = $('#wit-verdict');
+  $('#cC-out').textContent = C; $('#cN-out').textContent = n0;
+  let ok = false, msg;
+  if (C <= 1) msg = `With <i class="m">C</i> = 1 nothing works: <i class="m">n</i>² + 30 is always above <i class="m">n</i>².`;
+  else if (n0 >= ns) { ok = true; msg = `<b>It works.</b> <i class="m">n</i>² + 30 ≤ ${C}<i class="m">n</i>² for every <i class="m">n</i> ≥ ${n0}. These are valid witnesses.`; }
+  else msg = `<b>Breaks at <i class="m">n</i> = ${n0}</b> (coral area). With <i class="m">C</i> = ${C}, start at <i class="m">n</i><sub>0</sub> = ${Math.ceil(ns - 1e-9)} or later.`;
+  v.classList.toggle('no', !ok); v.lastElementChild.innerHTML = msg;
+}
+for (const el of [cC, cN]) el.addEventListener('input', () => { drawWit(); witText(); });
+witText();
+
+/* ---------- 10 limit ---------- */
+const pairs = {
+  poly: { lbl: '(3n²+5n+2) / n²', r: x => 3 + 5 / x + 2 / (x * x), L: 3, ymax: 11, text: 'Settles at 3: same growth as <i class="m">n</i>². So 3<i class="m">n</i>² + 5<i class="m">n</i> + 2 = <i class="m">O</i>(<i class="m">n</i>²).' },
+  log: { lbl: 'log n / n', r: x => Math.log(x) / x, L: 0, ymax: .45, text: 'Goes to 0: log <i class="m">n</i> grows slower than <i class="m">n</i>. (With L’Hôpital: (1/<i class="m">n</i>) / 1 → 0.)' },
+  sq: { lbl: 'n² / n', r: x => x, L: Infinity, ymax: 42, text: 'This is just <i class="m">n</i>, which grows forever. So <i class="m">n</i>² is not <i class="m">O</i>(<i class="m">n</i>).' },
+};
+let pairKey = 'poly';
+const drawLim = mount($('#fig-lim'), (W, H) => {
+  const p = pairs[pairKey];
+  const F = frame(W, H, 40, p.ymax, { xmin: 1, xticks: [1, 10, 20, 30, 40], r: Math.max(56, W * .12) });
+  let s = F.g;
+  if (isFinite(p.L)) s += `<line x1="${F.m.l}" x2="${W - F.m.r}" y1="${F.sy(p.L)}" y2="${F.sy(p.L)}" stroke="var(--good)" stroke-width="2" stroke-dasharray="7 6"/>`;
+  s += `<g clip-path="url(#${F.clip})"><path class="ln" stroke="var(--bad)" d="${pathOf(p.r, 1, 40, F.sx, F.sy)}"/></g>`;
+  const yEnd = isFinite(p.L) ? F.sy(p.L) : F.sy(Math.min(p.ymax, p.r(40)));
+  s += `<text x="${W - F.m.r + 8}" y="${yEnd + 5}" font-size="${F.fs * 1.25}" class="serif" fill="${isFinite(p.L) ? 'var(--good)' : 'var(--bad)'}" font-weight="700">→ ${isFinite(p.L) ? p.L : '∞'}</text>`;
+  s += `<text x="${F.m.l + 10}" y="${F.m.t + F.fs}" font-size="${F.fs * 1.1}" class="serif">${esc(p.lbl)}</text>`;
+  return s;
+});
+seg($('#lim-pick'), Object.entries(pairs).map(([k, p]) => [k, `<span class="m">${esc(p.lbl)}</span>`]), 'poly', k => { pairKey = k; drawLim(); $('#lim-text').innerHTML = pairs[k].text; });
+
+/* ---------- 11 faster computer ---------- */
+seg($('#speed-pick'), [['10', '10× faster'], ['100', '100× faster'], ['1000', '1,000× faster']], '100', v => {
+  const k = +v, lk = Math.log(k);
+  const rows = [['n', k, `${group(k)}× more`, '--c-lin'], ['n²', Math.sqrt(k), `${round3(Math.sqrt(k))}× more`, '--c-sq'], ['2ⁿ', null, `only +${Math.log2(k).toFixed(1)} items`, '--c-exp']];
+  $('#speed-bars').innerHTML = rows.map(([lbl, mult, txt, c]) => `<span class="k" style="color:var(${c})">${lbl.replace(/n/g, '<i>n</i>')}</span><div class="track"><div style="width:${mult ? Math.log(mult) / lk * 100 : 1.5}%;background:var(${c})"></div></div><span class="v">${txt}</span><span></span>`).join('');
+});
+
+/* ---------- 12 handshakes + halving tree ---------- */
+const hn = $('#hn');
+const drawHands = mount($('#fig-hands'), (W, H) => {
+  const n = +hn.value, cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 22, pts = [];
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+  let s = '';
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) s += `<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[j][0]}" y2="${pts[j][1]}" stroke="var(--bad)" stroke-opacity="${n > 10 ? .35 : .55}" stroke-width="1.4"/>`;
+  for (const [x, y] of pts) s += `<circle cx="${x}" cy="${y}" r="${n > 12 ? 6 : 8}" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`;
+  return s;
+});
+function handsText() { const n = +hn.value; $('#hn-out').textContent = n; $('#hands-eq').innerHTML = `${n} items → ${n}·${n - 1}/2 = <b>${n * (n - 1) / 2}</b> comparisons ≈ <i>n</i>²/2`; }
+hn.addEventListener('input', () => { drawHands(); handsText(); }); handsText();
+mount($('#fig-tree'), (W, H) => {
+  const levels = 4, gapY = (H - 12) / levels, fs = Math.max(12, Math.min(18, gapY * .36)), bw = Math.max(W * .55, W - fs * 8.5) - 10;
+  let s = '';
+  for (let l = 0; l < levels; l++) {
+    const k = 2 ** l, w = bw / k, y = 8 + l * gapY;
+    for (let i = 0; i < k; i++) s += `<rect x="${10 + i * w + 2}" y="${y}" width="${w - 4}" height="${gapY * .64}" rx="8" fill="${l === 3 ? 'var(--soft)' : 'var(--good-soft)'}" stroke="${l === 3 ? 'var(--neutral)' : 'var(--good)'}" stroke-width="1.5"/><text x="${10 + i * w + w / 2}" y="${y + gapY * .32 + fs * .35}" text-anchor="middle" font-size="${fs}" class="serif">${8 / k}</text>`;
+    s += `<text x="${bw + 20}" y="${y + gapY * .32 + fs * .35}" font-size="${fs * .9}" fill="${l === 3 ? 'var(--muted)' : 'var(--good)'}">${l === 3 ? 'pieces of 1' : '≈ 8 comparisons'}</text>`;
+  }
+  return s;
+});
+
+/* ---------- B2 decision tree ---------- */
+mount($('#fig-dtree'), (W, H) => {
+  const fs = Math.max(12, Math.min(18, W / 34));
+  const nodes = [[.5, .08, 'a ≤ b ?'], [.25, .36, 'b ≤ c ?'], [.75, .36, 'a ≤ c ?'], [.1, .66, 'a b c', 1], [.38, .66, 'a ≤ c ?'], [.62, .66, 'b a c', 1], [.88, .66, 'b ≤ c ?'], [.28, .93, 'a c b', 1], [.48, .93, 'c a b', 1], [.78, .93, 'b c a', 1], [.97, .93, 'c b a', 1]];
+  const edges = [[0, 1, 'yes'], [0, 2, 'no'], [1, 3, 'yes'], [1, 4, 'no'], [2, 5, 'yes'], [2, 6, 'no'], [4, 7, 'yes'], [4, 8, 'no'], [6, 9, 'yes'], [6, 10, 'no']];
+  const px = x => 14 + x * (W - 60), py = y => y * (H - 10) + 4;
+  let s = '';
+  for (const [a, b, t] of edges) { const A = nodes[a], B = nodes[b]; s += `<line x1="${px(A[0])}" y1="${py(A[1]) + fs * .6}" x2="${px(B[0])}" y2="${py(B[1]) - fs * .9}" stroke="var(--neutral)" stroke-width="1.5"/><text x="${(px(A[0]) + px(B[0])) / 2 + (t === 'yes' ? -8 : 8)}" y="${(py(A[1]) + py(B[1])) / 2}" text-anchor="${t === 'yes' ? 'end' : 'start'}" font-size="${fs * .75}" fill="var(--muted)">${t}</text>`; }
+  for (const [x, y, lbl, leaf] of nodes) { const w = lbl.length * fs * .52 + 16;
+    s += `<rect x="${px(x) - w / 2}" y="${py(y) - fs * .9}" width="${w}" height="${fs * 1.6}" rx="${leaf ? 6 : fs * .8}" fill="${leaf ? 'var(--hl-soft)' : 'var(--card)'}" stroke="${leaf ? 'var(--hl-ink)' : 'var(--good)'}" stroke-width="1.5"/><text x="${px(x)}" y="${py(y) + fs * .35}" text-anchor="middle" font-size="${fs}" class="serif">${lbl}</text>`; }
+  return s;
+});
+
+/* ---------- 13 sorting race ---------- */
+function* bubble(a) { const n = a.length; for (let i = 0; i < n - 1; i++) { let sw = false; for (let j = 0; j < n - 1 - i; j++) { yield ['c', j, j + 1]; if (a[j] > a[j + 1]) { [a[j], a[j + 1]] = [a[j + 1], a[j]]; sw = true; } } if (!sw) return; } }
+function* insertion(a) { for (let i = 1; i < a.length; i++) { let j = i; while (j > 0) { yield ['c', j - 1, j]; if (a[j - 1] > a[j]) { [a[j - 1], a[j]] = [a[j], a[j - 1]]; j--; } else break; } } }
+function* mergeSort(a, lo = 0, hi = a.length) {
+  if (hi - lo < 2) return; const mid = (lo + hi) >> 1;
+  yield* mergeSort(a, lo, mid); yield* mergeSort(a, mid, hi);
+  const L = a.slice(lo, mid), R = a.slice(mid, hi); let i = 0, j = 0, k = lo;
+  while (i < L.length && j < R.length) { yield ['c', k, mid + j]; a[k++] = L[i] <= R[j] ? L[i++] : R[j++]; }
+  while (i < L.length) a[k++] = L[i++]; while (j < R.length) a[k++] = R[j++];
+}
+function* quick(a, lo = 0, hi = a.length - 1) {
+  if (lo >= hi) return; const p = a[hi]; let i = lo;
+  for (let j = lo; j < hi; j++) { yield ['c', j, hi]; if (a[j] < p) { [a[i], a[j]] = [a[j], a[i]]; i++; } }
+  [a[i], a[hi]] = [a[hi], a[i]];
+  yield* quick(a, lo, i - 1); yield* quick(a, i + 1, hi);
+}
+const algos = [['Bubble sort', bubble], ['Insertion sort', insertion], ['Merge sort', mergeSort], ['Quicksort (last item as pivot)', quick]];
+const countCmp = (g, arr) => { let c = 0; for (const _ of g(arr.slice())) c++; return c; };
+$('#lanes').innerHTML = algos.map(([name], i) => `<div class="lane"><header><span>${name}</span><output id="lane-out-${i}">0 comparisons</output></header><div class="fig"><canvas id="lane-${i}"></canvas></div></div>`).join('');
+const probe = $('#probe');
+const col = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+let raceN = 128, raceKind = 'random', lanes = [], raf = 0;
+function makeInput() {
+  const a = Array.from({ length: raceN }, (_, i) => i + 1);
+  if (raceKind === 'random') for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (raceKind === 'reversed') a.reverse();
+  return a;
+}
+function drawLane(L) {
+  const cv = L.cv, dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const n = L.arr.length, bw = W / n, cN = col('--neutral'), cR = col('--bad'), cG = col('--good');
+  for (let k = 0; k < n; k++) {
+    ctx.fillStyle = L.done ? cG : (L.hi.includes(k) ? cR : cN);
+    const h = L.arr[k] / n * (H - 2);
+    ctx.fillRect(k * bw + (bw > 3 ? .5 : 0), H - h, Math.max(1, bw - (bw > 3 ? 1 : 0)), h);
+  }
+}
+function resetRace() {
+  cancelAnimationFrame(raf); raf = 0; const base = makeInput();
+  lanes = algos.map(([name, g], i) => ({ name, g, arr: base.slice(), cmp: 0, done: false, hi: [], cv: $('#lane-' + i), out: $('#lane-out-' + i), total: countCmp(g, base) }));
+  for (const L of lanes) { L.out.textContent = '0 comparisons'; drawLane(L); }
+  $('#race-theory').innerHTML = `For <i class="m">n</i> = ${raceN}: <i class="m">n</i>²/2 = ${group(raceN * raceN / 2)}, <i class="m">n</i> log<sub>2</sub><i class="m">n</i> = ${group(raceN * Math.log2(raceN))}`;
+  $('#race-go').textContent = 'Start race';
+}
+function startRace() {
+  if (raf || lanes.some(L => L.cmp > 0)) resetRace();
+  const max = Math.max(...lanes.map(L => L.total)), budget = Math.max(1, Math.ceil(max / (7 * 60)));
+  for (const L of lanes) L.it = L.g(L.arr);
+  $('#race-go').textContent = 'Restart';
+  const tick = () => {
+    for (const L of lanes) {
+      if (L.done) continue;
+      let used = 0;
+      while (used < budget) { const r = L.it.next(); if (r.done) { L.done = true; L.hi = []; break; } L.cmp++; used++; L.hi = [r.value[1], r.value[2]]; }
+      L.out.textContent = `${group(L.cmp)} comparisons${L.done ? ', done' : ''}`;
+      drawLane(L);
+    }
+    raf = lanes.every(L => L.done) ? 0 : requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+seg($('#race-n'), [['32', '32 items'], ['64', '64'], ['128', '128']], '128', v => { raceN = +v; resetRace(); });
+seg($('#race-input'), [['random', 'Random'], ['sorted', 'Sorted'], ['reversed', 'Reversed']], 'random', v => { raceKind = v; resetRace(); });
+$('#race-go').addEventListener('click', startRace);
+const laneRO = new ResizeObserver(() => lanes.forEach(drawLane)); laneRO.observe($('#lanes')); observers.push(laneRO);
+
+/* ---------- navigation, notes, timer ---------- */
+const nav = { count: $('#count'), prog: $('#progress'), notes: $('#notes'), nbtn: $('#notes-btn') };
+const targets = slides.map(s => +s.dataset.t || 0);
+const cumul = targets.map((_, i) => targets.slice(0, i + 1).reduce((a, b) => a + b, 0));
+let t0 = null, timerId = 0;
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function renderNotes() {
+  if (nav.notes.hidden) return;
+  const s = slides[cur], el = s.querySelector('.notes'), elapsed = t0 ? (performance.now() - t0) / 1000 : 0;
+  const late = t0 && targets[cur] && elapsed > cumul[cur] + 15;
+  nav.notes.innerHTML = `<div class="meta"><span>Slide <b>${cur + 1}</b>: ${esc(s.getAttribute('aria-label'))}</span>` +
+    (targets[cur] ? `<span>Budget <b>${targets[cur]} s</b></span><span>Finish this slide by <b>${mmss(cumul[cur])}</b></span>` : '') +
+    `<span class="${late ? 'late' : ''}">Elapsed <b>${mmss(elapsed)}</b>${t0 ? '' : ' (starts when you leave slide 1; T restarts it)'}</span></div>` + (el ? el.innerHTML : '');
+}
+function setCur(i) {
+  cur = i;
+  const backup = slides[i].hasAttribute('data-backup');
+  nav.count.textContent = backup ? `Backup ${i - mainCount + 1}` : `${i + 1} / ${mainCount}`;
+  nav.prog.style.width = Math.min(100, (i + 1) / mainCount * 100) + '%';
+  if (i > 0 && !t0) { t0 = performance.now(); timerId = setInterval(renderNotes, 1000); }
+  try { history.replaceState(null, '', '#' + slides[i].id); } catch (e) { }
+  renderNotes();
+}
+function go(i) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  deck.scrollTo({ left: slides[i].offsetLeft, behavior: reduce || Math.abs(i - cur) > 1 ? 'auto' : 'smooth' });
+  setCur(i);
+}
+let scrollT = 0;
+deck.addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTimeout(() => { const i = Math.round(deck.scrollLeft / deck.clientWidth); if (i !== cur) setCur(i); }, 90); }, { passive: true });
+function toggleNotes() { nav.notes.hidden = !nav.notes.hidden; nav.nbtn.setAttribute('aria-pressed', !nav.notes.hidden); renderNotes(); }
+function toggleFS() { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); } catch (e) { } }
+$('#prev').addEventListener('click', () => go(cur - 1));
+$('#next').addEventListener('click', () => go(cur + 1));
+nav.nbtn.addEventListener('click', toggleNotes);
+$('#fs-btn').addEventListener('click', toggleFS);
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key, onBtn = e.target.closest && e.target.closest('button');
+  if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !onBtn)) { e.preventDefault(); go(cur + 1); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (k === 'Home') { e.preventDefault(); go(0); }
+  else if (k === 'End') { e.preventDefault(); go(mainCount - 2); }
+  else if (k === 'f' || k === 'F') toggleFS();
+  else if (k === 'n' || k === 'N') toggleNotes();
+  else if (k === 't' || k === 'T') { t0 = performance.now(); clearInterval(timerId); timerId = setInterval(renderNotes, 1000); renderNotes(); }
+  else if (k === 'd' || k === 'D') { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; lanes.forEach(drawLane); }
+});
+addEventListener('resize', () => deck.scrollTo({ left: slides[cur].offsetLeft, behavior: 'auto' }));
+new MutationObserver(() => lanes.forEach(drawLane)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+const startIdx = slides.findIndex(s => '#' + s.id === location.hash);
+if (startIdx > 0) requestAnimationFrame(() => { deck.scrollTo({ left: slides[startIdx].offsetLeft }); setCur(startIdx); }); else setCur(0);
+}
+</script>
+</body>
+</html>
